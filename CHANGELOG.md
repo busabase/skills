@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Plugin `busabase` skills in every client package: the description now says when to use Busabase instead of
+  telling the model to prefer it over local files, built-in memory or pasting into chat. Triggers and the rest of
+  the skill are unchanged. Claude Code plugin 0.4.13, Codex plugin 0.3.17, WorkBuddy connector 1.1.4 (resubmit it
+  on the WorkBuddy open platform), Gemini CLI 0.4.1, Antigravity 0.4.1, Cursor 0.4.1, Grok Build 1.0.1, Kimi 1.0.1,
+  Kiro 1.0.1, GitHub Copilot CLI 1.0.1 and Perplexity Computer 1.0.1.
+
+- `dsh-plugin` builds against the current skills, including explicit Site secret bindings in
+  `busabase-app-creator`.
+
 - `busabase-app-creator` and its package, skill and app-package entries: consume Site credentials
   through explicitly selected Worker environment bindings; explain deployment refresh and status-only
   diagnostics. Site keys cannot export Space Vault at any key level. The blueprint validator accepts
