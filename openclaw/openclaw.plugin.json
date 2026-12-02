@@ -1,0 +1,7 @@
+{
+  "id": "busabase",
+  "name": "Busabase",
+  "description": "Work with Busabase workspace data using the Busabase skill.",
+  "skills": ["./skills"],
+  "configSchema": {"type": "object", "additionalProperties": false}
+}

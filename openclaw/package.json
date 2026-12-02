@@ -1,0 +1,14 @@
+{
+  "name": "@busabase/openclaw-busabase",
+  "version": "1.0.0",
+  "description": "Busabase workspace skills for OpenClaw",
+  "type": "module",
+  "license": "MIT",
+  "repository": {"type": "git", "url": "git+https://github.com/busabase/skills.git", "directory": "openclaw"},
+  "files": ["index.js", "openclaw.plugin.json", "skills"],
+  "openclaw": {
+    "extensions": ["./index.js"],
+    "compat": {"pluginApi": ">=2026.12.1"},
+    "build": {"openclawVersion": "2026.12.1"}
+  }
+}
