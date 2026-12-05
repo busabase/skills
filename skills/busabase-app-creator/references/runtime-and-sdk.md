@@ -67,12 +67,42 @@ picker labels them "In browser", "This machine", "Cloud sandbox" (the wire value
 - When the user asks for a public website (a shop, a landing page, a price list for customers), use
   `site`. Do not present a public share link (it runs in each visitor's own tab, read-only) or a sandbox
   preview URL (it expires) as a website.
+- A public share link cannot show members' data to outsiders. The shared app reads as an anonymous
+  visitor, so it can read only nodes that are themselves shared publicly; a Base nobody shared answers
+  `NOT_FOUND` ("Base not found") and the app shows an error. Never fix that by sharing the Base too: every
+  visitor's browser would then receive whole rows, every field, including the ones your UI hides. A field
+  list in the app's own code only decides what is drawn. When outsiders may see only some fields, build the
+  website: its Worker reads with its own key and returns only the fields it names. When the website is
+  live, turn the old share off: `busabase-cli nodes share --node-id <id> --action disable`.
 
 ### Starter website support
 
 The Node scaffold now includes `airapp.json.site` (`entry: "vendor/worker.js"`, `assets: "app"`, `access: "read"`), editable `site-worker.js`, and a `build:site` script. Scaffolding builds the Worker after the browser SDK. After changing its source or `app/js/config.js`, run `npm run build:site` and include `vendor/worker.js` in the uploaded files. Keep the top-level `vendor/` folder: the deployment collector intentionally includes it. The server does not build it for you. This adds Website support without changing the existing Node preview engine or local OAuth gateway.
 
 The generated website is a read-only projection of the blueprint Bases and declared fields. It uses bounded `/site/page`, `/site/count`, and `/site/record` routes, never a general `/api/v1` proxy or workspace-wide review queue. The site provider has no editing operation even when the internal app allows edits. Public forms require separately authored, validated business routes and an explicitly chosen access level; do not automatically copy internal write permissions into `site.access`. Review which configured fields may become public before going live.
+
+The scaffold's search narrows only the loaded page, on every engine, and says so ("Search this loaded
+page"). If you give the in-workspace provider a server-side search (a `queryPage` that sends `filters` or
+`valueFilters`), give the website the same search. A browser on a site cannot call `/api/v1`, so add the
+search parameters to the Worker's `/site/page` route, apply the same filter there, and make the site
+provider's `queryPage` and `loadMore` send them. If the page shows a total, `/site/count` takes the same
+search, or the count will not match the list. The rule below against passing a visitor's filter through
+still holds: the Worker builds the filter itself, on a field it names, and takes only the text.
+
+```js
+// In the Worker's /site/page handler. Use the field's real slug from the Base (here `name`); `q` is the visitor's text.
+const q = (url.searchParams.get("q") || "").trim();
+if (q.length > 100) return Response.json({ error: "INVALID_QUERY" }, { status: 400 });
+const filters = q ? [{ fieldSlug: "name", fieldType: "text", operator: "contains", value: q }] : [];
+const page = await records.readPage({ baseId: CLASSMATES, limit: 50, cursor, ...(filters.length ? { filters } : {}) });
+// `filters` are a superset (and case-insensitive): keep only rows that really match, the same way.
+const needle = q.toLowerCase();
+const rows = page.records.filter((record) => String(record.fields.name ?? "").toLowerCase().includes(needle));
+```
+
+Exact values (a select, a cohort chosen from a list) go in `valueFilters` with `operator: "eq"`. Without
+this the website keeps searching only the loaded page, while its search box now reads as if it searched
+the whole list.
 
 Python starters keep their Python runtime and do not declare `site`: the Website engine rejects Python. For a website, scaffold the Node/Worker version instead; keep a Python app on Local or Remote when it needs Python behavior.
 
@@ -108,6 +138,22 @@ adds the returned DNS records at their DNS provider, and `site-domains` shows wh
 With several domains, one is primary and the others redirect to it (308, path kept); the first bound is
 primary, and `airapps site-set-primary-domain --hostname www.company.com` changes it when the person asks
 (`--clear-hostname` instead lets every domain serve the site directly).
+
+A request to fix a live site is not a request to publish it. Deploy the preview, say what changed, and
+go live when the person says so.
+
+Going live, turning the Public switch back on, rolling back to another version, binding a domain and
+choosing the primary domain can need a Space owner or admin, the level a public share needs. A FORBIDDEN
+that asks for `manage` means: tell the person a Space owner or admin has to do that step, with the app's
+Go live button or `site-go-live` under their own login. Do not switch to another key, ask for theirs, or
+try the same action through MCP or HTTP. Deploying the preview and taking a site or a domain down need
+only write access.
+
+A live site does not tell search engines to stay away, so it may be listed. Before going live, ask whether
+it should be findable. If not (a members' directory, a price list for existing customers), put
+`<meta name="robots" content="noindex, nofollow">` in every HTML page. Static files are served without
+running the Worker, so a header the Worker sets does not reach `index.html`; the meta tag does. Neither
+limits who can open the site: anyone with the address can, and the address can be forwarded.
 
 ### A site that reads and writes workspace data: `site.access`
 
@@ -188,6 +234,11 @@ For an approved integration, declare the required environment names without valu
 Site values. The environment name must match the name the Worker reads. A template's
 `template.secrets` or blueprint `vault_requirements` is requirement metadata only: it neither creates
 values nor binds them to the Site.
+The same settings can be read and saved without the dashboard: `busabase-cli airapps site-environment`
+and `airapps site-save-environment --bindings-json … --direct-values-json …` (CLI 1.6.0 and later), MCP
+`airapps_site_environment` / `airapps_site_save_environment`, or HTTP
+`GET`/`PUT /api/v1/airapps/{nodeId}/site/environment`. `bindings` point an environment name at a Space Vault
+item by id; `directValues` set values that belong to this Site only. Values are never returned.
 
 Saving configuration does not alter an already running Worker. Preview deployment and Go live
 resolve the current selected values and inject Secrets as Worker environment bindings. Rebuild
@@ -255,7 +306,7 @@ export default {
     const records = createAirAppRecords(client, { appId: "toy-shop" });
 
     if (pathname === "/api/products" && request.method === "GET") {
-      const page = await records.readPage({ baseId: PRODUCTS, limit: 100 });
+      const page = await records.readPage({ baseId: PRODUCTS, limit: 50 });
       return Response.json(
         page.records.map((record) => ({ name: record.fields.name, price: record.fields.price })),
       );
@@ -757,6 +808,7 @@ Reads are GET and writes are POST/PUT/DELETE on this surface, but do not lean on
   };
   ```
 - Push supported filters and sorting into `records.list` instead of fetching a broad page and pretending client-side filtering covers the full Base.
+- Give each `filters` entry its field's own `fieldType` (`text`, `longtext`, `checkbox`, …). Current servers fill it in from the Base for text-like and checkbox fields, but older servers skipped a filter without it: they returned the Base's first page unfiltered, still with a `nextCursor`, so a name search found only the rows on that page. `valueFilters` are not affected.
 - **A calendar/date-windowed screen scopes its read to the window it draws**, via `records.listPage`'s `dateRange` (`{ fieldSlug, gte, lt }` — a half-open `[gte, lt)` interval on a `date`/`created_time`/`updated_time` field). Compute the bounds from the grid you are about to render (a month view is typically a 42-day grid starting before the 1st, not just the calendar month) and send them as **absolute UTC instants** — `new Date(localMidnight).toISOString()` already does this conversion. The server compares real timestamps and has no idea what timezone the viewer is in, which is precisely why the bounds are the caller's job: send local-day boundaries converted to UTC, and each viewer gets their own correct grid. Do not fetch the whole Base and bucket by day in the browser.
 - Debounce replaceable queries such as text search, discard stale responses, and reuse already-loaded pages when inputs have not changed.
 - Avoid per-record follow-up calls. Load related data in bounded parallel batches or from data already present in the record response.

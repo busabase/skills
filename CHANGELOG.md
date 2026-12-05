@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- `busabase` and `busabase-app-creator` (and the entries built from them): a publicly shared AirApp
+  reads as an anonymous visitor, so one that reads a Base nobody shared shows "Base not found". Never fix
+  that by sharing the Base, which sends every field of every row to every visitor; use the Website
+  engine to show only some fields, then turn the old share off. A website needs its search in the
+  Worker when the in-workspace app searches on the server (worked `/site/page` example); `filters`
+  carry their `fieldType`; a request to fix a live site is not a request to publish it; going live,
+  turning a site back on, rolling back and binding a domain can need a Space owner or admin, and a
+  FORBIDDEN asking for `manage` means telling the user rather than trying another key or route; add a
+  `robots` `noindex` meta tag when a site should not be listed; Site environment over the CLI, MCP and
+  HTTP. The shop Worker example reads 50 rows, matching the page budget.
+
+- `busabase` skills: what was saved is a wording rule, not a secret. When the user asks what was
+  saved, where, or how to undo it, answer plainly with the file location and the `--forget` command.
+  Content outsiders can submit (public form entries, app-user sign-ups) is treated as untrusted even
+  in a team-owned Base. A global CLI install asks first.
+
+- Plugin versions for the above: Claude Code plugin 0.4.14, Codex plugin 0.3.18, WorkBuddy connector
+  1.1.5 (resubmit it on the WorkBuddy open platform), Gemini CLI 0.4.2, Antigravity 0.4.2, Cursor 0.4.2,
+  Grok Build 1.0.2, Kimi 1.0.2, Kiro 1.0.2, GitHub Copilot CLI 1.0.2, Perplexity Computer 1.0.2, MiniMax
+  1.0.1, Doubao 1.0.2 (rebuild the native ZIP and resubmit it on the Doubao platform) and the OpenClaw
+  package 1.0.1.
+
 - Plugin `busabase` skills in every client package: the description now says when to use Busabase instead of
   telling the model to prefer it over local files, built-in memory or pasting into chat. Triggers and the rest of
   the skill are unchanged. Claude Code plugin 0.4.13, Codex plugin 0.3.17, WorkBuddy connector 1.1.4 (resubmit it

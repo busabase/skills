@@ -1,6 +1,6 @@
 {
   "name": "busabase",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "The open-source database and workspace for AI agents: shared records, docs, files, skills and apps through Busabase MCP.",
   "mcpServers": {
     "busabase": {
