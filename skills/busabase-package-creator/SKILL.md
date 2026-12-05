@@ -422,7 +422,8 @@ Keep the data-access budget explicit in the UI. Each Base uses its blueprint `re
 when rendered. Every continuation fetches one bounded page. Show `+` or equivalent when
 `nextCursor` exists and provide Load More rather than a hidden all-pages loop. Search and filters
 must either state that they apply to loaded rows or issue a debounced, server-filtered paged query;
-they must not silently scan the whole Base.
+they must not silently scan the whole Base. A website needs that query in its Worker too, because a
+browser on a site cannot call `/api/v1` (see `references/runtime-and-sdk.md` § Starter website support).
 
 ### 7. Validate And Obtain UI Acceptance
 
