@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): a revision of a file already in the
+  workspace (r2, v3, a corrected PDF) is uploaded as a new version of the same File node with
+  `busabase-cli files upload-version` (busabase-cli 1.8.0 or later), so links and agents keep pointing at
+  one node and the old file stays in `files list-versions`. Never publish a revision as a second File
+  node or keep old revisions as sibling files or in a "history" folder; if the server does not support
+  file versions yet, tell the user and ask before creating a second node. Many similar outputs from one
+  task (a note per account, creator or source) go into one Base as rows, or into one folder made for
+  that run, because every node is a line in every member's sidebar. Also: `nodes rename` changes a
+  node's name and keeps its URL, and `forms update --share-json '{"isPublic":true,...}'` makes a Form
+  public and returns its no-login `share.publicUrl`.
+
+- Plugin versions for the above: MiniMax 1.0.2 and the OpenClaw package 1.0.2. The MCP-first plugin
+  skills (Claude Code, Codex, WorkBuddy, Doubao and the other clients) are unchanged in this release.
+
 - `busabase` and `busabase-app-creator` (and the entries built from them): a publicly shared AirApp
   reads as an anonymous visitor, so one that reads a Base nobody shared shows "Base not found". Never fix
   that by sharing the Base, which sends every field of every row to every visitor; use the Website

@@ -91,6 +91,14 @@ npx --yes busabase-cli@latest nodes update-description --node-id <node-id> \
   --description "Budget, creator roster and delivery history" \
   --message "Clarify the influencer workspace purpose"
 
+# Rename any node (folder, file, form, Base, Doc, ...). The slug/URL is kept unless --slug is passed:
+npx --yes busabase-cli@latest nodes rename --node-id <node-id> --name "Q3 Campaign"
+
+# Make a Form public (opens the form AND publishes its link); share.publicUrl in the
+# response is the no-login address — https://<host>/dashboard/<spaceId>/form/<nodeSlug>:
+npx --yes busabase-cli@latest forms update --node-id <form-node-id> \
+  --share-json '{"isPublic":true,"anonymousSubmit":true}'
+
 # A View update changes only the supplied config keys. This keeps existing
 # filters/sorts/widths when adding a visible column; pass `sorts: []` to clear
 # the sort intentionally. Check the returned View or CR; fetch the View only
@@ -202,6 +210,35 @@ Finding that text again differs from searching record fields:
 - A hit's `owner` names the Base, not the record. To get back to the record:
   `assets get --asset-id <asset-id> --output json`, read `usages[].recordId` and `fieldSlug`, then
   `records get --record-id <record-id> --output json`.
+
+### A new version of a file already in the workspace
+
+A revised file (r2, v3, a corrected PDF or deck) replaces the file of the node that is already
+there. The node keeps its id, link, name and place in the tree; the replaced file stays in its
+version history.
+
+```bash
+npx --yes busabase-cli@latest files upload-version --node-id <file-node-id-or-slug> \
+  --file ./price-list-r2.pdf --message "Update Q1 prices — supplier raised two SKUs" --output json
+# → { nodeId, assetId, fileName, changeRequestId, status, current }
+npx --yes busabase-cli@latest files list-versions --node-id <file-node-id-or-slug> --output json
+# Make an earlier version current again (its assetId from list-versions):
+npx --yes busabase-cli@latest nodes update-content --node-id <file-node-id> \
+  --content-json '{"kind":"file","assetId":"<assetId>"}' --message "Back to r1 — r2 had the wrong VAT"
+```
+
+- `status: merged` (`current: true`) means the node shows the new file now; `in_review` waits for
+  review like any change request, and the old file stays current until it merges.
+- Find the node first (`files list`, `grep`, or the folder listing). Do not create a second File
+  node for the revision, and do not move old revisions into a "history" folder or rename them with
+  r-numbers: the version history already keeps them.
+- A PDF or office file's text is per version: hand the new file's text back with
+  `assets put-text --asset-id <assetId from the output>`, as for attachments above.
+- "This server does not support file versions yet": the server is older than the CLI. Nothing was
+  uploaded. Tell the user, and ask before falling back to a second node.
+- Over HTTP/MCP it is the same three steps the CLI chains: upload (`POST /assets/upload-urls`, PUT
+  the bytes, `POST /assets/confirmations`), then `PUT /nodes/{nodeId}/content` with
+  `{"content":{"kind":"file","assetId":"<assetId>"}}`; `GET /files/{nodeId}/versions` lists them.
 
 ### Scenario prompts on a node you created
 

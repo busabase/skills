@@ -94,6 +94,18 @@ display. When people outside the space should see only some fields, use the Webs
 reads with its own key and returns only the fields it names. Once the website works, turn the old share
 off (`busabase-cli nodes share --node-id <id> --action disable`) so nobody keeps a link that only errors.
 
+To rename any node — folder, file, form, Base, Doc, Skill — use
+`busabase-cli nodes rename --node-id <id> --name "<new name>"`. The slug (the node's URL) stays as it
+is; add `--slug <new-slug>` only when the user wants the address changed too.
+
+A Form becomes public, when the user asks for that, with
+`busabase-cli forms update --node-id <id> --share-json '{"isPublic":true,"anonymousSubmit":true}'`, which
+also publishes the form's link. The response's `share.publicUrl` is the no-login address to hand out
+(`https://busabase.com/dashboard/<spaceId>/form/<nodeSlug>` on Cloud,
+`http://localhost:15419/dashboard/<spaceId>/form/<nodeSlug>` on a local server); for a QR code, run
+`busabase-cli qrcode "<publicUrl>" --out-file form-qr.png`. No `publicUrl` means visitors cannot open the
+form yet: check `busabase-cli nodes share --node-id <id> --action get` before giving any link.
+
 A request to fix a live site is not a request to publish it: deploy the preview, tell the user what
 changed, and go live when they say so. Going live, turning a site back on, rolling it back and binding a
 domain can need a Space owner or admin. If one of them is refused with FORBIDDEN asking for `manage`,
@@ -328,6 +340,17 @@ approval is the human's decision; report that it is waiting rather than treating
   first when the document *is* the entity), hand its text back with `assets put-text`, and prove
   it with a `grep` for a phrase from the file — the attachment recipe in
   [`references/cli-cookbook.md`](references/cli-cookbook.md). "Uploaded" alone is not done.
+- **A new version of a file is the same node.** When a file already in the workspace gets a
+  revision (r2, v3, a corrected PDF), run
+  `npx --yes busabase-cli@latest files upload-version --node-id <id> --file <path>`: links and
+  agents keep pointing at one node, and the old file stays in `files list-versions` to download
+  or make current again. Never publish the revision as a second File node, or keep old revisions
+  as sibling files or in a "history" folder. If the CLI says the server does not support file
+  versions yet, tell the user and ask before creating a second node — recipe in the cookbook.
+- **Many outputs from one task go in one place.** When a run produces dozens of similar items (a
+  note per account, creator or source), write them as rows in one Base — or into one folder made
+  for that run — not as dozens of nodes beside everyone's work: every node is a line in every
+  member's sidebar.
 
 Confirming the space, credentials and the write loop itself live in "On every task", "Connect" and
 "The one rule".
