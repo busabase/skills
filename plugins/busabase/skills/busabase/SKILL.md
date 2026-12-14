@@ -130,6 +130,10 @@ another origin cannot be read through it: tell the user which deployment it poin
   existing match on stable identifiers (email, phone, name + company). Update the match instead
   of minting a duplicate; when two candidates both look real, show the pair and ask. Fill what
   the source supports and leave unknown fields empty rather than plausible.
+- **Many outputs from one task go in one place.** When a run produces dozens of similar items (a
+  note per account, creator or source), write them as rows in one Base — or into one folder made
+  for that run — not as dozens of nodes beside everyone's work: every node is a line in every
+  member's sidebar.
 - **Bulk work covers the whole set.** Page through every target record — don't sample — and write
   in small batches. Each batch's write response is the check: read it item by item, and don't
   re-fetch what it already confirmed.
@@ -139,6 +143,20 @@ another origin cannot be read through it: tell the user which deployment it poin
   fix only the classes the user approves.
 - **Report partial as partial.** Name the space, Base and records you touched (as links where you
   can), what changed, and what you deliberately left undone.
+- **A new version of a file is the same node.** When a file already in the workspace gets a
+  revision (r2, v3, a corrected PDF), upload it as a new version of that File node: links and
+  agents keep pointing at one node, and the old file stays in its version history to download or
+  make current again. Never publish the revision as a second File node, or keep old revisions as
+  sibling files or in a "history" folder.
+  Find the existing File node first. Upload the bytes with `assets_create_upload_url` (file name,
+  MIME type, size), PUT them to the returned `uploadUrl` with that MIME type as `Content-Type`,
+  then `assets_confirm`; when the URL request reports `duplicate`, skip the PUT and confirm and use
+  its `assetId`. Then call `nodes_update_content` on that node with
+  `{ "kind": "file", "assetId": "<assetId>" }`; `files_list_versions` lists the versions, and
+  passing an older version's `assetId` the same way makes it current again. If you cannot send an
+  HTTP PUT from here, ask the user to upload it on the file's page (Version history → Upload new
+  version) instead of creating a node. If `files_list_versions` is not among your tools, the
+  server is older than file versions: tell the user, and ask before creating a second node.
 
 ## Propose changes
 

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Plugin `busabase` skills in every client package: a revision of a file already in the workspace (r2,
+  v3, a corrected PDF) is uploaded as a new version of the same File node over MCP. Find the existing
+  File node, then `assets_create_upload_url`, PUT the bytes to the returned `uploadUrl` with the same
+  MIME type, `assets_confirm`, and `nodes_update_content` with `{ "kind": "file", "assetId" }`;
+  `files_list_versions` lists the versions, and passing an older version's asset makes it current
+  again. A client that cannot send an HTTP PUT asks the user to upload it on the file's page (Version
+  history, Upload new version) instead of creating a node; a server without `files_list_versions`
+  means telling the user and asking before creating a second node. Many similar outputs from one task
+  go into one Base as rows, or into one folder made for that run. In `busabase`, `busabase-ops` and
+  the MiniMax and OpenClaw copies the same two habits now sit in the shared day-to-day list, followed
+  by the `busabase-cli files upload-version` command; the wording is unchanged.
+
+- Plugin versions for the above: Claude Code plugin 0.4.15, Codex plugin 0.3.19, WorkBuddy connector
+  1.1.6 (resubmit it on the WorkBuddy open platform), Gemini CLI 0.4.3, Antigravity 0.4.3, Cursor 0.4.3,
+  Grok Build 1.0.3, Kimi 1.0.3, Kiro 1.0.3, GitHub Copilot CLI 1.0.3, Perplexity Computer 1.0.3, MiniMax
+  1.0.3, Doubao 1.0.3 (rebuild the native ZIP and resubmit it on the Doubao platform) and the OpenClaw
+  package 1.0.3.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): a revision of a file already in the
   workspace (r2, v3, a corrected PDF) is uploaded as a new version of the same File node with
   `busabase-cli files upload-version` (busabase-cli 1.8.0 or later), so links and agents keep pointing at
