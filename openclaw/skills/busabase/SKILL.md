@@ -319,6 +319,10 @@ approval is the human's decision; report that it is waiting rather than treating
   existing match on stable identifiers (email, phone, name + company). Update the match instead
   of minting a duplicate; when two candidates both look real, show the pair and ask. Fill what
   the source supports and leave unknown fields empty rather than plausible.
+- **Many outputs from one task go in one place.** When a run produces dozens of similar items (a
+  note per account, creator or source), write them as rows in one Base — or into one folder made
+  for that run — not as dozens of nodes beside everyone's work: every node is a line in every
+  member's sidebar.
 - **Bulk work covers the whole set.** Page through every target record — don't sample — and write
   in small batches. Each batch's write response is the check: read it item by item, and don't
   re-fetch what it already confirmed.
@@ -328,21 +332,18 @@ approval is the human's decision; report that it is waiting rather than treating
   fix only the classes the user approves.
 - **Report partial as partial.** Name the space, Base and records you touched (as links where you
   can), what changed, and what you deliberately left undone.
+- **A new version of a file is the same node.** When a file already in the workspace gets a
+  revision (r2, v3, a corrected PDF), upload it as a new version of that File node: links and
+  agents keep pointing at one node, and the old file stays in its version history to download or
+  make current again. Never publish the revision as a second File node, or keep old revisions as
+  sibling files or in a "history" folder.
+  Run `npx --yes busabase-cli@latest files upload-version --node-id <id> --file <path>`
+  (`files list-versions` shows the history). If the CLI says the server does not support file
+  versions yet, tell the user and ask before creating a second node — recipe in the cookbook.
 - **A file is filed only when it can be found.** Attach it to the right record (create the record
   first when the document *is* the entity), hand its text back with `assets put-text`, and prove
   it with a `grep` for a phrase from the file — the attachment recipe in
   [`references/cli-cookbook.md`](references/cli-cookbook.md). "Uploaded" alone is not done.
-- **A new version of a file is the same node.** When a file already in the workspace gets a
-  revision (r2, v3, a corrected PDF), run
-  `npx --yes busabase-cli@latest files upload-version --node-id <id> --file <path>`: links and
-  agents keep pointing at one node, and the old file stays in `files list-versions` to download
-  or make current again. Never publish the revision as a second File node, or keep old revisions
-  as sibling files or in a "history" folder. If the CLI says the server does not support file
-  versions yet, tell the user and ask before creating a second node — recipe in the cookbook.
-- **Many outputs from one task go in one place.** When a run produces dozens of similar items (a
-  note per account, creator or source), write them as rows in one Base — or into one folder made
-  for that run — not as dozens of nodes beside everyone's work: every node is a line in every
-  member's sidebar.
 
 Confirming the space, credentials and the write loop itself live in "On every task", "Connect" and
 "The one rule".
