@@ -27,8 +27,8 @@ rule to enforce against an app someone else built. Before judging an existing ap
 `maintain` mode — know which engine it targets, because they differ sharply.
 
 Busabase starts an AirApp with `npm install` then `npm run dev` by default; an `airapp.json` may
-override `runtime` (`node` | `python`), `install`, `start`, `port`, and `preferredEngine` /
-`requiredEngine`. Engine values are `browser`, `local`, `remote`, `site` (older manifests may carry the
+override `runtime` (`node` | `python`), `install`, `start`, `port`, `preferredEngine` /
+`requiredEngine`, and `vault` (the Vault names a remote run reads, see below). Engine values are `browser`, `local`, `remote`, `site` (older manifests may carry the
 retired aliases `nodepod`, `local-node`, `sandock`, accepted only in `preferredEngine`).
 
 | Engine | Where it runs | What it can run |
@@ -225,8 +225,8 @@ value that cannot pass for one (`"test-key"`, not a long random string after `ap
 
 ### Site secrets and environment bindings
 
-A Site's generated `BUSABASE_API_KEY` authorizes workspace data access. It cannot export Space Vault
-values through `GET /api/v1/vault/runtime` at any API key level. Do not raise `site.access`, substitute
+A Site's generated `BUSABASE_API_KEY` authorizes workspace data access. It cannot read Space Vault
+values through `POST /api/v1/vault/runtime` (or `busabase-cli vault run`) at any API key level. Do not raise `site.access`, substitute
 an owner's key, or fall back to personal Vault values to work around that denial.
 
 For an approved integration, declare the required environment names without values. In the Site's
@@ -279,8 +279,14 @@ fetch trap, then verify the real preview/live identity: a normal CLI key success
 does not prove what a Site receives.
 
 Other engines have different boundaries. Browser and public-embed code receive no Secret plaintext.
-A Cloud remote AirApp receives the authorized runtime environment when a new run starts; stop then
-run to apply changed credentials. A local engine does not automatically inherit Cloud Vault values.
+A Cloud remote AirApp receives Vault values as environment variables when a new run starts; stop then
+run to apply changed credentials. When an API key starts the run (you, through the CLI, MCP or
+`POST /api/v1/airapps/{nodeId}/preview/start`), the app receives **only the names it declares** in
+`airapp.json`, e.g. `"vault": ["OPENAI_API_KEY"]` (at most 20, uppercase names). They resolve like
+`busabase-cli vault run`: personal → Space → API key, most specific wins. Declare nothing and it gets
+no Vault values. One unresolved name refuses the start with the same generic not-found error and
+counts toward the key's 5-misses-in-10-minutes pause, so do not guess names: ask the user which ones
+the app needs. A run the user starts from the web app still receives their full runtime values. A local engine does not automatically inherit Cloud Vault values.
 These are server runtime behaviors, not browser provider capabilities.
 
 A shop that lists products and takes orders. `src/worker.js`:
@@ -787,9 +793,11 @@ Reads are GET and writes are POST/PUT/DELETE on this surface, but do not lean on
   - **Numbered pager (Prev / 1 2 3 … / Next)** — replaces the displayed rows with exactly that page. Fits a screen where the list *is* the whole view and selecting a row navigates away to a separate detail screen (nothing next to the list to orphan) — `kelly-crm`'s Contacts/Deals pages (`mr-kelly/skills#131`) are the reference. Prefer `records.listPage` here: it takes `page`/`pageSize` directly and returns `total`/`totalPages`, so jumping to page 7 is one request and the page numbers have an honest total behind them. `records.listPage` takes the same `sort` as `records.list` (one number or date field, `asc`/`desc`, empty values last, ties broken by record id so pages never overlap or skip), so a pager whose order matters — newest follow-up first, say — passes `sort` directly; no View is needed. Write it as `{ fieldSlug, fieldType, direction }` with the field's own type (`date`, `number`): current servers read the type from the Base when `fieldType` is left out and reject a field the Base does not have with a 400, but servers before that change silently ignored a `sort` without `fieldType` and returned the default order in both directions. With both `viewId` and `sort`, the explicit `sort` replaces the View's order and the View's filters still apply. A server older than this option may drop the unknown `sort` and return the default order without an error, so before offering page numbers check that the first page actually comes back in the requested order; if it does not (or the call fails), fall back to Prev/Next — never to walking the cursor. `records.list` only exposes a forward keyset cursor with no offset/skip, so **never** build "jump to page N" on it by loading forward until page N arrives: that is a full scan behind a text box (see "A full scan in disguise" below). Without `records.listPage`, ship Prev/Next only. Degrade to Prev/Next-only (no page numbers) when neither `records.listPage` nor `records.count` is available — there is no honest total to show numbers against.
   - Don't default to one pattern out of habit; pick the one that matches the screen actually being built, and say which one and why in the blueprint/review notes when it isn't obvious from the layout.
 - Apply the same per-row normalization (field coercion, JSON-string-encoded array fields parsed into real arrays, defaulting) to every page fetched, first or Nth, via one named function per record shape — not a second copy re-derived (or skipped) for later pages, regardless of which continuation UI is used. A normalizer that only runs on page 1 fails silently until a user reaches page 2, and the failure is a render crash on whatever field it skipped, not a compile-time error.
-- **Grouped counts** (a board column header, a "by status" bar chart, a pipeline stage breakdown) have an exact server-side answer: `records.groupBy`. One call returns every bucket's real count for a `select` or `checkbox` field (or a `number`/`date` field with `bucketing: "sql"`), optionally scoped by `viewId`/`filters`/`valueFilters`, without reading a single record into the browser. Use it for any grouped *count*; never derive one by tallying loaded rows.
+- **Wide Bases** (long text, many fields): a list that shows a few columns asks for those columns only — `fields: ["name", "status", "match-score"]` on `records.list` / `records.listPage` — and reads the whole record when a row is opened. Values that come back are complete. A Busabase from before this option ignores it and returns every field, so nothing may depend on a field being absent, and a row read with `fields` must not be spread into a write that sends the record back.
+- **Records behind relation cells**: what one screen's relation cells point at is one request — `records.getMany` with up to 100 `recordIds` (add it to `readProcedures`) — not one `records.get` per cell. A Busabase from before this route answers 404; fall back to `records.get`.
+- **Grouped counts** (a board column header, a "by status" bar chart, a pipeline stage breakdown) have an exact server-side answer: `records.groupBy`. One call returns every bucket's real count for a `select`, `checkbox` or status-like single-line `text` field (or a `number`/`date` field with `bucketing: "sql"`), optionally scoped by `viewId`/`filters`/`valueFilters`, without reading a single record into the browser. Use it for any grouped *count*; never derive one by tallying loaded rows.
 - **Sums, averages, minimums and maximums** (a revenue total, an average deal size) have an exact server-side answer too: `records.groupBy` with `aggregates: [{ fn: "sum", fieldSlug: "amount" }]` (`sum` / `avg` / `min` / `max` / `count`). Omit `fieldSlug` to aggregate the whole filtered set as one bucket — that is what a summary tile wants — or pass it to get the aggregate per group. Only number-shaped fields aggregate (anything else is a 400), and an aggregate over a group with no values is `null`, not 0. Scope with `valueFilters` (exact, stays one SQL `GROUP BY`) or a `viewId`. What it cannot do is per-row arithmetic across fields — a weighted pipeline (`amount × probability`), a duration between two dates. For those, compute from the loaded page and label the scope, or have a trusted workflow write the figure into a snapshot record; do not read the rest of the table to make it exact.
-- `records.groupBy` buckets two ways. The default `bucketing: "grid"` groups only `select` and `checkbox` fields, the way the grid renders them (an unset checkbox counts as `false`, an empty string falls in the null bucket) — right for a Kanban column header. `bucketing: "sql"` also groups `number` and `date` fields, gives a missing value its own bucket, and returns keys in their own type — right for anything reproducing SQL. Text fields are rejected in both modes rather than approximated (the indexed projection truncates long values, so two distinct values could collide). A `date` bucket is the stored date value, not the viewer's local day: for day buckets over timestamps, scope the read with `dateRange` instead — see the calendar note below.
+- `records.groupBy` buckets two ways. The default `bucketing: "grid"` groups `select`, `checkbox` and single-line `text` fields, the way the grid renders them (an unset checkbox counts as `false`, an empty string falls in the null bucket) — right for a Kanban column header. `bucketing: "sql"` also groups `number` and `date` fields, gives a missing value its own bucket, and returns keys in their own type — right for anything reproducing SQL. A text field is grouped only while the answer stays exact: more than 200 distinct values, or a value long enough for the index to truncate, is a 400; `longtext` is never groupable; and a Busabase from before text grouping rejects every text field. Treat that 400 as "no breakdown" and hide it. A `date` bucket is the stored date value, not the viewer's local day: for day buckets over timestamps, scope the read with `dateRange` instead — see the calendar note below.
 
   In the provider, it follows the same shape as the existing `countRecords` helper — permission-gated, and returning `null` (never a fabricated empty result) so the UI can hide the breakdown rather than invent one:
 

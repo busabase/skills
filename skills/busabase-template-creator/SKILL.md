@@ -182,6 +182,23 @@ Fastest way to add them to an existing template: install it into a scratch Space
 against the real nodes with `busabase-cli nodes set-agent-prompts`, click through them once to see
 they read right, then `busabase-cli export --template` and diff the sidecars back into the package.
 
+### 7. The skill has an overview page, and it reads like the app
+
+A root `README.html` beside `SKILL.md`. The installer carries it into the Skill node, where it is
+the Overview tab: the first page a person sees when they open the app's manual. Without it, that
+person lands on a prompt list. The template's `README.md` is the repository page and is not
+installed, so it does not count.
+
+Write it with `npx --yes busabase-cli@latest guide skill-readme`: what you get, when to use it, a
+flowchart of the workflow, a swimlane when people, agents and Busabase hand work to each other,
+what it reads and writes, and where it waits for a person. The bar on top of that guide is the same
+as the screenshots': sample content uses the template's own fictional data (no upstream names, item
+4), every step and Base it names exists in `SKILL.md` and `content/`, and it reads at 390 px wide.
+`busabase-cli check` reports a missing one as `template/skill-without-readme`.
+
+Check it by installing into a scratch Space and opening the Skill node: the Overview tab must
+render, with no clipped text and no blank diagram, at desktop and phone widths.
+
 ## Auditing an existing template
 
 ```bash
@@ -190,7 +207,7 @@ python3 <cover-skill>/scripts/generate_cover.py --check ./<name>     # 2
 ```
 
 Then, by hand or by script: screenshot coverage (3), a brand sweep including OCR (4), sample rows
-against schema (5), and `agentPrompts` (6). Report each numbered item as pass/fail with evidence.
+against schema (5), `agentPrompts` (6), and the overview page (7). Report each numbered item as pass/fail with evidence.
 Do not report "looks good" — that is the failure mode this skill exists to prevent.
 
 ## Publishing

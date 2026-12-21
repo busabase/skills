@@ -7,8 +7,9 @@ A typed Node client over the same REST API. It **auto-loads `~/.busabase/.env`**
 just works with no setup — you don't even need the `source` step (that's only for raw `curl`).
 Keep the `@latest`: without it, npx runs any `busabase-cli` it already finds (a global install,
 or a `node_modules` in a parent directory) without checking its version. `@latest` costs one
-registry check per call; for a tight loop, `npm i -g busabase-cli@latest` once per session and
-call plain `busabase-cli`:
+registry check per call; for a tight loop, a global install (`npm i -g busabase-cli@latest`, with
+the user's OK) and plain `busabase-cli` is fine — when it falls behind it says so on stderr; ask
+the user, and run the update for them if they agree:
 
 ```bash
 npx --yes busabase-cli@latest whoami                  # active space + user
@@ -430,6 +431,32 @@ the numbered-page endpoint and is not the fallback loop.) `affectsNodeId` exists
 resource filter, so never route a node-scoped check through it. A full unbounded CR listing can
 return large nested file trees and should be used only when that complete payload is actually
 required.
+
+### Running a task with Vault secrets
+
+```bash
+npx --yes busabase-cli@latest vault run --name OPENAI_API_KEY --name REGION -- python task.py
+npx --yes busabase-cli@latest vault run --profile task-x --name DB_URL:DATABASE_URL -- node sync.js
+```
+
+- `--name` is repeatable, at most 20 per command. `NAME:ENV_VAR` sets a different variable name.
+  There are no wildcards and no listing.
+- The values reach the command only through its environment. Each Secret is shown as
+  `<concealed>` in the command's stdout and stderr (Variables, such as a region or a port, stay
+  readable), and `BUSABASE_API_KEY` is removed from the
+  command's environment. Concealing only covers printed output: it cannot stop a command that writes
+  a value to a file or sends it somewhere, so do not write a script that does.
+- The command's own exit code is returned. Before it runs, exit `4` means a name did not resolve
+  (missing, or not readable by this key; the error does not say which), `3` means the key may not
+  read the Vault (`read`-level keys, a viewer reading Space values, MCP), and `7` means the key's
+  Vault reads are paused after repeated misses. `vault run` never retries a `7`.
+- One API key per task works well. The user adds the secret to that key in **Account Settings →
+  Vault** (an API key override). Values resolve personal → Space → API key, most specific wins.
+  The stderr line names the layer each value came from.
+- The REST call behind it is `POST /api/v1/vault/runtime` with `{"names": [...]}`. It returns the
+  values in the response body, so do not call it from an agent shell: the output would enter your
+  context. `GET /api/v1/vault/runtime` (the old full export) answers `405`, and `/api/v1/vault`
+  (list/replace/clear) refuses every API key.
 
 ## 2. `curl` — quick, zero install
 
