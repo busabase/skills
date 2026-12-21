@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): when a record holds files, pick
+  an `attachment` field for a few files of one kind (a photo, a receipt, a signed contract; the one
+  people can upload into straight from a grid cell) and one `drive` field with folders when a record
+  keeps collecting files of different kinds. `drive` is now in the field-type list. Neither a folder
+  nor a second file field hides files from someone who can open the record: files a reader must not
+  see belong in a node that reader cannot open.
+
+- `busabase` (and the copies above): `busabase-cli grep --format grouped` (busabase-cli 1.13.0 or
+  later) sends each file, and each context line its hits share, once. Hits from Docs, records and
+  prompts stay in `matches`, so read both.
+
+- Plugin versions for the above: MiniMax 1.0.6 and the OpenClaw package 1.0.6. The plugin `busabase`
+  skills in the other client packages are unchanged.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies) and `busabase-app-creator`:
   busabase-cli versions before 1.12.0 never report that they are out of date. The first time a
   session uses a plain `busabase-cli`, the agent runs `busabase-cli --version` once; below 1.12.0 it

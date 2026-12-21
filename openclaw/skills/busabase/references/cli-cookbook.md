@@ -43,6 +43,10 @@ npx --yes busabase-cli@latest playbooks get --kind skill --node-id <node-id>    
 # records AND custom prompts (real line/column numbers, regex, honest per-source coverage).
 # A file hit carries `owner` — the skill/drive it is in, with its folder path:
 npx --yes busabase-cli@latest grep --pattern "Termination" --context-lines 2 --output json
+# Many hits in a few long files: `--format grouped` sends each file, and each context line its
+# hits share, once — `groups[].hits` is [index, line, column, before, after], text is in
+# `groups[].lines` by line number. Other sources' hits stay in `matches`; read both.
+npx --yes busabase-cli@latest grep --pattern "premium" --sources files --context-lines 2 --format grouped --output json
 # Scope to one source when you already know where to look (faster, narrower coverage report):
 npx --yes busabase-cli@latest grep --pattern "ACME Corp" --sources records --base-slugs contracts
 npx --yes busabase-cli@latest grep --pattern "weekly report" --flags i --sources prompts   # → nodeId, key, locale, field

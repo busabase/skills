@@ -44,8 +44,26 @@ When the user wants to model something new, start from one of these (or design a
 with 4–6 typed fields the same way). **Always show the planned shape and get a yes before
 creating** — that's good practice regardless of whether the write ends up reviewed or merged
 immediately. Field types: `text`, `longtext`, `markdown`, `html`, `number`, `date`, `checkbox`,
-`select`, `multiselect`, `url`, `email`, `phone`, `attachment`, `code`, `relation`, plus system
-types (`auto_number`, `created_time`, `ai_summary`, `ai_tags`, …).
+`select`, `multiselect`, `url`, `email`, `phone`, `attachment`, `drive`, `code`, `relation`, plus
+system types (`auto_number`, `created_time`, `ai_summary`, `ai_tags`, …).
+
+**Files: `attachment` or `drive`?** Both hold uploaded files and show the same thumbnails in a
+grid cell. Pick by how many files a record collects and whether people will want them grouped:
+
+- `attachment` — a few files of one kind per record: a photo, a receipt, a signed contract. It is
+  the one a person can upload into straight from a grid cell.
+- `drive` — one record keeps collecting files of different kinds: a delivery's proposal,
+  slides, print files and recordings; a project's materials. Use one `drive` field with
+  folders, not one field per kind. Each file carries a folder `path` (e.g.
+  `client/proposal.pdf`), the record page shows them as a folder tree, and moving a file is
+  rewriting its `path`. When unsure and the count will keep growing, start with `drive`.
+
+Neither a folder nor a second file field keeps files from someone who can open the record: they
+see every field of it. Files a reader must not see (internal notes kept from a client) belong in
+a node that reader cannot open.
+
+Changing your mind later keeps every file: converting attachment → drive puts them at the folder
+root; drive → attachment drops the folders.
 
 - **Content Pipeline** (`content-pipeline`): `title` (text, required), `brief` (markdown),
   `channel` (select: blog/youtube/social), `status` (select: idea/draft/ready), `seo_title`
