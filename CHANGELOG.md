@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies) and `busabase-app-creator`:
+  busabase-cli 1.12.0 checks itself. When it is older than npm's latest or than the server it talks
+  to, it says so on stderr, at most once a day when an agent runs it. The agent asks the user one
+  plain yes/no question and, on a yes, runs the update itself instead of handing them the command
+  (if that fails on permissions, it shows the command rather than using sudo); on a no it does not
+  ask again that session. An old copy from npx's cache just switches to `@latest`. The CLI also
+  refreshes skills installed with `npx skills add` once a day and never overwrites a copy with
+  local edits, so the advice to reinstall the global CLI every session is gone.
+
+- `busabase` (and the copies above) and the plugin `busabase` skills in every client package:
+  Integrations on Busabase Cloud. Busabase calls the user's other tools (Linear, Notion, GitHub,
+  Slack, any remote MCP server) with their own access, connected once for every agent. List,
+  inspect and call them with `busabase-cli integrations ...` or the `integrations_*` MCP tools;
+  when one is not connected, send the user the `connectUrl` from `integrations connect` and end the
+  turn. Never ask for a password or token in the chat. The open-source and Desktop editions have no
+  Integrations, and the skills say so instead of improvising.
+
+- `busabase` (and the copies above): run a task with Vault values using `busabase-cli vault run
+  --name NAME -- <command>` (busabase-cli 1.11.0 or later). Values reach the command only through
+  its environment and Secrets are concealed in its output; there is no command that lists the Vault.
+  `busabase-app-creator` documents the `vault` names a remote AirApp declares in `airapp.json`.
+
+- Every skill gets a `README.html` overview page, the Skill node's Overview tab that a person reads.
+  `busabase` and `busabase-app-creator` say to write or update it with every change to a skill,
+  using `busabase-cli guide skill-readme`; `busabase-template-creator` makes it a publishing
+  requirement (`template/skill-without-readme`).
+
+- `busabase-app-creator`: on wide Bases, a list asks only for the columns it shows (`fields`), and
+  the records behind a screen's relation cells are read with one `records.getMany`.
+
+- Plugin versions for the above: Claude Code plugin 0.4.16, Codex plugin 0.3.20, WorkBuddy connector
+  1.1.7 (resubmit it on the WorkBuddy open platform), Gemini CLI 0.4.4, Antigravity 0.4.4, Cursor 0.4.4,
+  Grok Build 1.0.4, Kimi 1.0.4, Kiro 1.0.4, GitHub Copilot CLI 1.0.4, Perplexity Computer 1.0.4, MiniMax
+  1.0.4, Doubao 1.0.4 (rebuild the native ZIP and resubmit it on the Doubao platform) and the OpenClaw
+  package 1.0.4.
+
 - Plugin `busabase` skills in every client package: a revision of a file already in the workspace (r2,
   v3, a corrected PDF) is uploaded as a new version of the same File node over MCP. Find the existing
   File node, then `assets_create_upload_url`, PUT the bytes to the returned `uploadUrl` with the same
