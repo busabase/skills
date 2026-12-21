@@ -9,7 +9,8 @@ Keep the `@latest`: without it, npx runs any `busabase-cli` it already finds (a 
 or a `node_modules` in a parent directory) without checking its version. `@latest` costs one
 registry check per call; for a tight loop, a global install (`npm i -g busabase-cli@latest`, with
 the user's OK) and plain `busabase-cli` is fine — when it falls behind it says so on stderr; ask
-the user, and run the update for them if they agree:
+the user, and run the update for them if they agree. Copies older than 1.12.0 stay silent, so run
+`busabase-cli --version` once per session and treat anything below 1.12.0 as behind:
 
 ```bash
 npx --yes busabase-cli@latest whoami                  # active space + user

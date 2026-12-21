@@ -256,7 +256,8 @@ Keep `@latest` on every `npx` call: without it, npx runs any `busabase-cli` it a
 global install, or a `node_modules` in a parent directory), which can be an old
 `check`/`install`/`export`. For a long loop, a global install (`npm i -g busabase-cli@latest`,
 with the user's OK) and plain `busabase-cli` is fine: when it falls behind it says so on stderr;
-ask the user, and run the update for them if they agree.
+ask the user, and run the update for them if they agree. Copies older than 1.12.0 stay silent, so
+run `busabase-cli --version` once per session and treat anything below 1.12.0 as behind.
 
 **A package-first run is not finished until it has been installed and opened.** This is not
 ceremony. A package can satisfy every static rule — the validator green, the catalog listing it —
