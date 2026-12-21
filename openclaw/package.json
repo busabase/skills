@@ -1,6 +1,6 @@
 {
   "name": "@busabase/openclaw-busabase",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Busabase workspace skills for OpenClaw",
   "type": "module",
   "license": "MIT",
