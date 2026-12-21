@@ -3,6 +3,12 @@
 ## Unreleased
 
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies) and `busabase-app-creator`:
+  busabase-cli versions before 1.12.0 never report that they are out of date. The first time a
+  session uses a plain `busabase-cli`, the agent runs `busabase-cli --version` once; below 1.12.0 it
+  asks the user the same plain yes/no question and, on a yes, runs `npm i -g busabase-cli@latest`
+  itself. `npx busabase-cli@latest` calls are unaffected.
+
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies) and `busabase-app-creator`:
   busabase-cli 1.12.0 checks itself. When it is older than npm's latest or than the server it talks
   to, it says so on stderr, at most once a day when an agent runs it. The agent asks the user one
   plain yes/no question and, on a yes, runs the update itself instead of handing them the command
