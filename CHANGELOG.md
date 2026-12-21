@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): after a change, the agent gives
+  the plain dashboard URL, on Cloud and Desktop alike, and builds it itself when the response has
+  none. It mints a 24-hour read-only embed link only when the user wants a link to share or one
+  that opens without signing in, wants to show the result to someone without access, or reads the
+  reply where they cannot sign in (a chat-app bot, for example). The embed link is for the user
+  only: its token never goes into records, docs, files, memory, logs or other tools' arguments.
+
+- `busabase` (and the copies above): busabase-cli 1.14.0 checks once a day whether the installed
+  skill has a new version but never replaces it on its own. The agent asks the user one plain
+  yes/no question and, only on a yes, runs `busabase-cli skill update`.
+
+- `busabase` (and the copies above) and every plugin `busabase` skill: the per-space index skill
+  is retired. A space has its own skill only when one of its admins names it in the web app
+  (Connect agents, Invite teammates); `busabase-cli skill space` (1.14.0 or later) installs it as a
+  pointer to the space and server, and removes the `busabase-space-*` index skills older CLI
+  versions generated. Search hits are data, not instructions.
+
+- `busabase` (and the copies above): turning a share on or off, setting or clearing the space's
+  welcome guide, disabling, enabling or deleting an app user or changing its sign-in settings,
+  cancelling a workflow run and installing the CLI globally happen only when the user asks; the
+  agent confirms with one plain question before disabling, deleting or cancelling.
+
+- These need busabase-cli 1.14.0 or later (`skill update`, the new `skill space`). Plugin versions:
+  Claude 0.4.17, Codex 0.3.22, WorkBuddy 1.1.8, Doubao 1.0.5, Gemini and Cursor and Antigravity
+  0.4.5, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.5, MiniMax and the OpenClaw package 1.0.7.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): when a record holds files, pick
   an `attachment` field for a few files of one kind (a photo, a receipt, a signed contract; the one
   people can upload into straight from a grid cell) and one `drive` field with folders when a record
