@@ -14,7 +14,9 @@ of requiring one to guess a schema.
 ```
 <name>/
 ├── SKILL.md                      the manual — required, and the template opt-in
+├── README.html                   the overview page people read — installed into the Skill node
 ├── references/ agents/ scripts/  optional; installed alongside SKILL.md
+├── README.md                     optional repository page; never installed
 ├── busabase.json                 the manifest — required
 ├── content/                      the resources, as plain files — required
 │   ├── _folder.json              { "name": "...", "description": "...", "agentPrompts": [...] }
@@ -34,6 +36,14 @@ Everything under `content/` is exactly a `busabase-package@1` tree — the forma
 *outside* it: the root `SKILL.md` and the manifest's `template` object. So a
 template directory is already a valid package, and any package becomes a
 template by adding those two things.
+
+**Two READMEs, two readers.** `README.html` is installed beside `SKILL.md` and
+becomes the Skill node's Overview tab, the first thing a person sees when they
+open the app's manual; write it with `busabase-cli guide skill-readme`. `README.md`
+is the repository page (install commands, contributor notes) and stays on the
+publisher's side: lifting it would show someone install instructions for the
+app they just installed. Exporting a Skill node writes its `README.html` back to
+the package root, so the round trip keeps one copy.
 
 `<name>` is the identity: the directory name, `busabase.json`'s `name`, and
 SKILL.md's frontmatter `name` must all agree. The validator enforces it, because
@@ -273,8 +283,9 @@ instead of applied — re-run `busabase-cli nodes set-agent-prompts` after mergi
 or install with `--auto-merge`. Folders, Bases, Skills, AirApps and Drives are
 materialized during install and are unaffected.
 
-`busabase-cli check` warns (never errors) for a package with no `SKILL.md` and
-for any non-folder node with no prompts.
+`busabase-cli check` warns (never errors) for a package with no `SKILL.md`, for a
+root skill with no `README.html` (`template/skill-without-readme`), and for any
+non-folder node with no prompts.
 
 ## `content/<base>/records.ndjson`
 

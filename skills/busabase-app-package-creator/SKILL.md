@@ -252,8 +252,9 @@ npx --yes busabase-cli@latest install <path-or-repo-url> --into-folder <scratch>
 
 Keep `@latest` on every `npx` call: without it, npx runs any `busabase-cli` it already finds (a
 global install, or a `node_modules` in a parent directory), which can be an old
-`check`/`install`/`export`. For a long loop, `npm i -g busabase-cli@latest` once per session and
-call plain `busabase-cli`.
+`check`/`install`/`export`. For a long loop, a global install (`npm i -g busabase-cli@latest`,
+with the user's OK) and plain `busabase-cli` is fine: when it falls behind it says so on stderr;
+ask the user, and run the update for them if they agree.
 
 **A package-first run is not finished until it has been installed and opened.** This is not
 ceremony. A package can satisfy every static rule — the validator green, the catalog listing it —
@@ -566,6 +567,17 @@ the root `SKILL.md` the installer lifts into that node; workspace-first, create 
 that makes the app self-driving. A Folder may hold more than one skill; keep each node's name
 equal to its skill's frontmatter `name`.
 
+**The skill node's overview page.** A `README.html` beside `SKILL.md`: the page a person reads
+when they open the app's manual, shown as the Skill node's Overview tab ahead of its prompts and
+files. `SKILL.md` tells the agent how to run the app; this page tells a teammate what the app is
+for, when to reach for it, how the work flows (a flowchart, and a swimlane when people, agents and
+Busabase hand work to each other), what it reads and writes, and where it waits for a person. Read
+`npx --yes busabase-cli@latest guide skill-readme` before writing it, and build it from the
+approved blueprint and the finished `SKILL.md`, never from memory. Package-first, it sits at the
+package root beside `SKILL.md`, and the installer carries it into the Skill node; workspace-first,
+include it in the skill node's files. Its content is the app's own: this skill adds no visual
+style of its own, so follow the guide's structure and the user's taste.
+
 **Scenario prompts on every node.** These are not invented here — they are the per-node scenario
 list the user already approved in the blueprint (step 4, item 5a), written out in full. Each Base,
 Doc, AirApp and Drive gets the ones that belong to it.
@@ -634,6 +646,7 @@ For `create`, finish only when all are true:
   explicitly selected local-preview acceptance followed by target Run;
 - the AirApp write landed — merged outright, or left as a ChangeRequest the credential could not merge — and the result was read back rather than assumed;
 - canonical seed records are read back;
+- the Folder's `skill` node carries a root `README.html` overview page that matches its `SKILL.md` (step 10);
 - the Folder has a `skill` node named after the app, and every node this run created carries
   scenario agent prompts whose bodies name that skill, each traceable to a scenario in the approved blueprint (steps 4–5, shape in step 10);
 - merged AirApp runs against real data in the target environment;
