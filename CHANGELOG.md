@@ -13,7 +13,7 @@
   later) sends each file, and each context line its hits share, once. Hits from Docs, records and
   prompts stay in `matches`, so read both.
 
-- Plugin versions for the above: MiniMax 1.0.5 and the OpenClaw package 1.0.5. The plugin `busabase`
+- Plugin versions for the above: MiniMax 1.0.6 and the OpenClaw package 1.0.6. The plugin `busabase`
   skills in the other client packages are unchanged.
 
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies) and `busabase-app-creator`:
