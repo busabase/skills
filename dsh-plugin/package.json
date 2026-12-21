@@ -48,7 +48,7 @@
   },
   "busabaseSkills": {
     "repository": "https://github.com/busabase/skills.git",
-    "ref": "2917457e35037ce6c905061bdf7ec10f42c46ee5"
+    "ref": "9fdbd2b1b6397161cef1c03372124a4cdc2a3216"
   },
   "dsh": {
     "client": {

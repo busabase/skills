@@ -216,6 +216,9 @@ Every path shape, slug → space id, another deployment's login, and embed links
    and on a yes run the update command from that line yourself; on a no, carry on and don't ask
    again this session. If the update fails on permissions, show them the command instead of
    using sudo. An old copy from npx's cache needs no question: just switch to `@latest`.
+   Copies older than 1.12.0 never check, so the first time a session uses a plain `busabase-cli`,
+   run `busabase-cli --version` once; if it is below 1.12.0, ask the same way and on a yes run
+   `npm i -g busabase-cli@latest` yourself.
    The CLI also keeps this skill current when it was installed with `npx skills add`; a stderr
    line says when it did, and the new copy loads in your next session. If it reports local edits
    instead, tell the user, and replace their copy only if they ask for that.
