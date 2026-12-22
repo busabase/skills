@@ -24,9 +24,19 @@
   cancelling a workflow run and installing the CLI globally happen only when the user asks; the
   agent confirms with one plain question before disabling, deleting or cancelling.
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): a recipe for record layouts, the
+  saved choice of which fields a record page shows first and how the rest are grouped. It says when
+  to use one (it is not a View), which fields can be pinned (compact types, up to eight), what the
+  server rejects and that `--dry-run` does not catch it, and how to share a layout as a `?layout=`
+  link. It also says plainly that no layout can be made the default for everyone. Needs
+  busabase-cli 1.15.0 or later (`record-layouts`).
+
+- `busabase-app-creator` (and its copies): a scaffolded AirApp asks only for the fields it declares
+  instead of every column of the Base. An older SDK bundle ignores the option.
+
 - These need busabase-cli 1.14.0 or later (`skill update`, the new `skill space`). Plugin versions:
-  Claude 0.4.17, Codex 0.3.22, WorkBuddy 1.1.8, Doubao 1.0.5, Gemini and Cursor and Antigravity
-  0.4.5, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.5, MiniMax and the OpenClaw package 1.0.7.
+  Claude 0.4.17, Codex 0.3.23, WorkBuddy 1.1.8, Doubao 1.0.5, Gemini and Cursor and Antigravity
+  0.4.5, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.5, MiniMax and the OpenClaw package 1.0.8.
 
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): when a record holds files, pick
   an `attachment` field for a few files of one kind (a photo, a receipt, a signed contract; the one
