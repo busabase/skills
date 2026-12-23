@@ -288,6 +288,65 @@ From code, the same two steps: `client.nodes.updateAgentPrompts({ nodeId, agentP
 whichever create you called (`bases.create`, `docs.create`, `fileTrees.create`, …). Over MCP it
 is the `node_create` tool's `agentPrompts` argument, or the `nodes.updateAgentPrompts` tool.
 
+### How a record reads: record layouts
+
+A record layout is a named reading order for one Base: a few compact fields pinned under the
+title, then optional groups. It is presentation only. It changes no data and gives nobody access.
+Reach for it when the user says what they want to see first on a record ("pin the balance and the
+due date, group the contract and invoices under Billing"), not to add or remove fields. It is not
+a View: `views change-request` changes which columns a table grid shows, a layout changes how one
+record page reads.
+
+```bash
+# Read first: the Base's fields (use each one once, by id or slug) and the layouts it already has.
+npx --yes busabase-cli@latest bases get --slug <base-slug> --output json
+npx --yes busabase-cli@latest record-layouts list --base-id <base-id> --output json
+
+cat > layout.json <<'JSON'
+{
+  "pinnedFieldIds": ["status", "balance", "due"],
+  "sections": [
+    { "title": "Billing", "collapsed": false, "fieldIds": ["contract", "invoices"] }
+  ]
+}
+JSON
+
+npx --yes busabase-cli@latest record-layouts change-request --action create --base-id <base-id> \
+  --name "Finance review" --config-json @layout.json --output json \
+  --message "Pin balance and due date; group billing files"
+```
+
+- **Pin 3 or 4 fields, 8 at most**; a wide screen fits 4 per row. Three or four is advice: the
+  server accepts any number from none to 8, so pin exactly what the user named. Only compact
+  fields can be pinned: text, number, date, checkbox, select, member, app user, URL, email,
+  phone, formula and the system time, user and auto-number fields. Files (attachment and drive
+  columns), long text, relations and lookups cannot be pinned: they stay in the body, or go in
+  a group.
+- **Groups are what the user asked for, nothing more.** The one exception is a field they asked to
+  pin that cannot be pinned: put it in a group right below the pins and say so in your reply.
+  A record then reads: title, pinned fields, groups in the order given, then the fields in no
+  group in Base order, one per row. Empty fields keep their place.
+- **The server rejects the write (400)** for an unknown field, the primary field (it is already the
+  title), a field listed twice, or a pin on a type that cannot be pinned (`Cannot pin a
+  attachment field: contract`). `--dry-run` does not run those checks, so read the error and fix
+  the config rather than retrying it unchanged.
+- **`update` replaces any `config` you send in full**, so run `record-layouts get` first and send
+  the whole thing back. `delete` archives the layout; find its id with
+  `record-layouts list --status archived` and bring it back with `--action restore`.
+- A write-capable key merges at once. Add `--require-review` when you want someone to look first.
+  When it lands, the response is the layout itself: `materialized: true` says it is live, `id` is
+  the value `?layout=` takes, and slugs have been turned into field ids. (Its `status` is the
+  layout's own, `active`, not a review status.)
+- **No layout is a default for everyone.** Nothing makes a layout the one every reader sees: a
+  person picks one from the selector at the top of a record, and their browser remembers the
+  choice for that Base. Say so when the user asks for "everyone", and offer the link below.
+- To show or share a merged layout, append `?layout=<layout-id>` to the dashboard record page
+  address. A layout has no page of its own, so the usual "link to the exact result" does not apply
+  unless the user wants to share it: then link a record already in the conversation, or ask
+  which one. Do not pick an arbitrary record to send to someone else; it may be one they should
+  not see. A renamed layout still opens; one that no longer exists falls back to the built-in
+  default. (Not tested on embed links.)
+
 ### Preview a write before you send it
 
 `--dry-run` suppresses and prints the first attempted write; earlier reads may still run.

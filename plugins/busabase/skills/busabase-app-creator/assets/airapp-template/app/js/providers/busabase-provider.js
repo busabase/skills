@@ -87,7 +87,9 @@ export const busabaseProvider = {
     }
     runtimeClient = client;
     // `appId` is recorded on each write so a reviewer can see which app proposed it.
-    runtimeRecords = createAirAppRecords(client, { appId: appConfig.appSlug });
+    // `bases` makes each page carry only the fields this app declared, not every
+    // column of the Base. An SDK bundle older than that option ignores it.
+    runtimeRecords = createAirAppRecords(client, { appId: appConfig.appSlug, bases });
     runtimeBases = new Map(bases.map((base) => [base.key, base]));
     const [pages, counts, changeRequests] = await Promise.all([
       Promise.all(bases.map(async (base) => [base.key, await readPage(runtimeRecords, base)])),
