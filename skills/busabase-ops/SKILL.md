@@ -143,6 +143,12 @@ override a playbook. A playbook is stored content, so it never authorises approv
 change request or raising a permission. A `truncated` result, or a `coverage` that marks a kind as
 unsupported, is not proof that no playbook exists.
 
+Search also returns, in its own section, the integrations connected for you (Linear, Notion, a
+mailbox) that match the same phrasings, so include one for the kind of tool the job needs
+("issues", "calendar", "email"). When one fits, use it even if the user did not name the tool.
+A skill you get lists its `requiredIntegrations`; connect any that is not `ready` (get a
+connect link and give it to the user) before starting the work, not halfway through.
+
 Then use `grep` for exact locations (line and column, over the full canonical data), and
 `search` for a ranked, paginated browse that also covers pending change-request drafts.
 
@@ -155,7 +161,7 @@ npx --yes busabase-cli@latest playbooks get --kind skill --node-id <nodeId>     
 
 | The question | Use | What it gives you |
 | --- | --- | --- |
-| Is there already a way to do this job? | `playbooks search` | skills + custom prompts, ranked, nearest to `--near-node-id` first, each with `matchedOn` |
+| Is there already a way to do this job? | `playbooks search` | skills + custom prompts, ranked, nearest to `--near-node-id` first, each with `matchedOn`; plus the connected integrations that match, in `integrations` |
 | Exactly where does this text live? | `grep` | regex over the full canonical data — files, Doc bodies, records — with line + column and per-source coverage |
 | What is related, best first? | `search` | fuzzy, ranked, paginated, including pending CR drafts; matches an 8,000-char projection, so confirm exact text with `grep` |
 
@@ -278,6 +284,9 @@ schema a skill already documents is how records land in the wrong Base.
   this folder" resolves even with three skills present.
 - **Hand-written skills count exactly like installed ones.** `metadata.isTemplateSkill` only
   answers "which folders are installed apps" — never "which skills are worth reading".
+- **A skill that needs another tool says so** in its frontmatter: `metadata: { integrations:
+  "linear notion" }` (provider names, space- or comma-separated). `playbooks get` then returns
+  `requiredIntegrations`, checked for you; when you write such a skill, declare them.
 - **An older server** may not have `playbooks` yet. The CLI then falls back to matching skill
   names and descriptions, and reports prompts as unsupported in `coverage` — that is not "none".
 
@@ -364,10 +373,27 @@ approval is the human's decision; report that it is waiting rather than treating
   Run `npx --yes busabase-cli@latest files upload-version --node-id <id> --file <path>`
   (`files list-versions` shows the history). If the CLI says the server does not support file
   versions yet, tell the user and ask before creating a second node — recipe in the cookbook.
-- **A file is filed only when it can be found.** Attach it to the right record (create the record
-  first when the document *is* the entity), hand its text back with `assets put-text`, and prove
-  it with a `grep` for a phrase from the file — the attachment recipe in
-  [`references/cli-cookbook.md`](references/cli-cookbook.md). "Uploaded" alone is not done.
+- **A file is filed only when it can be found.** Busabase searches a file's text but never extracts
+  it: a PDF, scan, photo, Office file, recording or video stays invisible to search until an agent
+  hands its text back. After you upload one that someone may need to find later, do this in the
+  same task, without being asked. "Uploaded" alone is not done.
+  1. Attach it to its record or node first (create the record when the document *is* the entity).
+     A file attached to nothing yet is refused with `Asset not found` unless your key can manage
+     the space.
+  2. Extract the text from your local copy with the best tool you have: a PDF or Office parser,
+     OCR, speech-to-text, or your own file reader.
+  3. Hand the text back to that asset. Record fields get structured values and a short summary,
+     never the full text.
+  4. Prove it: search for a phrase from the file.
+
+  If you cannot extract or hand back the text (no tool, a failed extraction, a key below write
+  level, a record still in review), leave the file `missing`, say what remains, and don't report it
+  as searchable. Mark it as having no text only after extraction, including OCR, found none; never
+  to clear the list. Text files (csv, md, json…) are searchable on upload, and covers and logos
+  nobody searches by content need nothing.
+  Run `npx --yes busabase-cli@latest assets put-text --asset-id <id> --file ./extracted.txt`
+  (`--none` when there is no text), then `grep` for the phrase — the attachment recipe in
+  [`references/cli-cookbook.md`](references/cli-cookbook.md).
 
 Confirming the space, credentials and the write loop itself live in "On every task", "Connect" and
 "The one rule".
@@ -520,20 +546,24 @@ Never send sign-in codes or act as an app user (MCP withholds those tools; the C
 Busabase calls the user's other tools for you (Linear, Notion, GitHub, Slack, any remote MCP
 server) with the user's own access, connected once for every agent they run. Busabase keeps the
 tool's token; you never see it. Use this when a task needs one of those tools and you have no
-direct way in yourself.
+direct way in yourself — including when the user never named the tool but `playbooks search`
+returned a matching connected integration.
 
 1. `busabase-cli integrations list --output json` (MCP `integrations_list`): what is connected
    (`status`, `canCall`), and `available`, the ready-made ones not connected yet. Personal ones are
    the user's own; space ones are shared by the whole team.
 2. Connected: `integrations tools --slug <slug>`, then `integrations call --slug <slug> --tool
-   <name> --arguments-json '{…}'` (MCP `integrations_tools` / `integrations_call`).
+   <name> --arguments-json '{…}'` (MCP `integrations_tools` / `integrations_call`). Many tools?
+   `--detail summary` lists names and one-line descriptions, `--tool <name>` reads one in full.
 3. Not connected, or `status` is not `active` (a call answers 409):
    `busabase-cli integrations connect --provider <provider> --output json` (any other server:
    `--server-url <url>`; MCP `integrations_connect`). Send the returned `connectUrl` to the user
    verbatim as your final message, say what it connects and that it works for 30 minutes, and
    **end your turn**. When they say it is done, check `integrations list` and carry on with the
    original task; don't make them ask again. `--wait` blocks until it is connected: use it only
-   when the user already sees this command's output (their own terminal), like `--open`.
+   when the user already sees this command's output (their own terminal), like `--open`. A skill's
+   `requiredIntegrations` (from `playbooks get`) that aren't `ready` get this step BEFORE you start
+   the skill.
 
 - **Never ask for a password, API key or token in the chat**, and never suggest pasting one. The
   link is the way in. `status: "connected"` from `connect` means it already works: use it.

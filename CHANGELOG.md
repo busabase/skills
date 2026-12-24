@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Every `busabase` skill, CLI and MCP alike (and `busabase-ops`, the MiniMax and OpenClaw copies):
+  one shared rule for uploaded files. Busabase never extracts text from a PDF, scan, Office file or
+  recording, so after an upload the agent attaches the file, extracts its text itself, hands it back
+  (`assets put-text`, or `assets_put_text` over MCP) and proves it with a search, without being
+  asked. The MCP plugin skills did not mention this before. When the text cannot be extracted or
+  handed back, the agent says so instead of reporting the file as searchable.
+
+- Every `busabase` skill: playbook search also returns the connected integrations that fit the job,
+  and a skill's `requiredIntegrations` are connected before the work starts.
+
+- Plugin versions for the above: Claude 0.4.18, Codex 0.3.24, WorkBuddy 1.1.9, Doubao 1.0.6, Gemini,
+  Cursor and Antigravity 0.4.6, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.6, MiniMax and the
+  OpenClaw package 1.0.9.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies): after a change, the agent gives
   the plain dashboard URL, on Cloud and Desktop alike, and builds it itself when the response has
   none. It mints a 24-hour read-only embed link only when the user wants a link to share or one
