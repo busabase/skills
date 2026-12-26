@@ -290,12 +290,17 @@ is the `node_create` tool's `agentPrompts` argument, or the `nodes.updateAgentPr
 
 ### How a record reads: record layouts
 
-A record layout is a named reading order for one Base: a few compact fields pinned under the
-title, then optional groups. It is presentation only. It changes no data and gives nobody access.
+A record layout is a named reading order for one Base, with optional pins under the title
+and optional groups. It changes no data and gives nobody access.
 Reach for it when the user says what they want to see first on a record ("pin the balance and the
 due date, group the contract and invoices under Billing"), not to add or remove fields. It is not
 a View: `views change-request` changes which columns a table grid shows, a layout changes how one
 record page reads.
+
+When planning a Base, you can offer a layout alongside the fields. For example, “Would you
+like finance to see the balance first when they open a customer?” A suggestion needs the
+user's agreement before you submit it. A clear request to create a layout already qualifies.
+Wait for the Base to exist, then match the request to real fields and reuse a suitable layout.
 
 ```bash
 # Read first: the Base's fields (use each one once, by id or slug) and the layouts it already has.
@@ -316,16 +321,14 @@ npx --yes busabase-cli@latest record-layouts change-request --action create --ba
   --message "Pin balance and due date; group billing files"
 ```
 
-- **Pin 3 or 4 fields, 8 at most**; a wide screen fits 4 per row. Three or four is advice: the
-  server accepts any number from none to 8, so pin exactly what the user named. Only compact
+- **Pin up to 8 fields.** Choose them for the user's task. Only compact
   fields can be pinned: text, number, date, checkbox, select, member, app user, URL, email,
   phone, formula and the system time, user and auto-number fields. Files (attachment and drive
   columns), long text, relations and lookups cannot be pinned: they stay in the body, or go in
   a group.
-- **Groups are what the user asked for, nothing more.** The one exception is a field they asked to
-  pin that cannot be pinned: put it in a group right below the pins and say so in your reply.
-  A record then reads: title, pinned fields, groups in the order given, then the fields in no
-  group in Base order, one per row. Empty fields keep their place.
+- **Create only requested groups.** If a requested pin cannot be pinned, explain why and
+  offer to place it in the body. Ungrouped fields follow the pins and requested groups in
+  Base order, one per row. Empty fields keep their place.
 - **The server rejects the write (400)** for an unknown field, the primary field (it is already the
   title), a field listed twice, or a pin on a type that cannot be pinned (`Cannot pin a
   attachment field: contract`). `--dry-run` does not run those checks, so read the error and fix
@@ -335,17 +338,23 @@ npx --yes busabase-cli@latest record-layouts change-request --action create --ba
   `record-layouts list --status archived` and bring it back with `--action restore`.
 - A write-capable key merges at once. Add `--require-review` when you want someone to look first.
   When it lands, the response is the layout itself: `materialized: true` says it is live, `id` is
-  the value `?layout=` takes, and slugs have been turned into field ids. (Its `status` is the
-  layout's own, `active`, not a review status.)
+  the value of the `layout` query parameter, and slugs have been turned into field ids.
+  (Its `status` is the layout's own, `active`, not a review status.)
 - **No layout is a default for everyone.** Nothing makes a layout the one every reader sees: a
   person picks one from the selector at the top of a record, and their browser remembers the
   choice for that Base. Say so when the user asks for "everyone", and offer the link below.
-- To show or share a merged layout, append `?layout=<layout-id>` to the dashboard record page
-  address. A layout has no page of its own, so the usual "link to the exact result" does not apply
-  unless the user wants to share it: then link a record already in the conversation, or ask
-  which one. Do not pick an arbitrary record to send to someone else; it may be one they should
-  not see. A renamed layout still opens; one that no longer exists falls back to the built-in
-  default. (Not tested on embed links.)
+- A layout has no page of its own. To preview or share a merged layout, use a record link
+  the user supplied or ask which record to share. Never pick an arbitrary record to send
+  to someone else. Set or replace the `layout` query parameter with the layout ID, keeping
+  all other query parameters and the URL fragment (hash). A renamed layout still opens.
+  A missing layout falls back to the built-in default. (Not tested on embed links.)
+
+```js
+const url = new URL("https://example.org/base/customers/calendar?space=tnl_test&record=rec_dialog&layout=old#invoice");
+url.searchParams.set("layout", "layout_billing");
+console.log(url.href);
+// https://example.org/base/customers/calendar?space=tnl_test&record=rec_dialog&layout=layout_billing#invoice
+```
 
 ### Preview a write before you send it
 
@@ -452,6 +461,24 @@ to bypass a conflict. Never invent an unknown baseline or replace it with the ne
 Content verification and the observed concurrency baseline are separate: the conflict check
 compares recorded values and does not establish byte integrity. The server still performs
 the final conflict and permission checks.
+
+### Find out who uploaded a file
+
+Read it from the listing; do not page through Change Requests to infer it:
+
+```bash
+npx --yes busabase-cli@latest nodes files --kind drive --node-id <node-id> --limit 100 --output json
+```
+
+Each file carries `createdBy` (the actor id that first uploaded it) and `createdByUser` (name and
+avatar, or null when the id matches no known user). `GET /assets` and `GET /assets/{assetId}` carry
+the same two fields, and `GET /nodes/{nodeId}` answers who created the node itself under
+`attribution`. State the limits with the answer: replacing a file at the same path keeps its first
+uploader, and an upload made with someone's API key can be recorded under that person.
+
+If `createdBy` is absent, the server is older or this is a public share or embed read. Do not
+report that Busabase does not record uploaders. An older server may still return it on file results
+from `GET /search`, as `createdBy`.
 
 ### Update node metadata with typed or raw commands
 

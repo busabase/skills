@@ -667,9 +667,12 @@ Environment bootstrap remains supported only for explicit non-interactive CI/ope
 
 ```bash
 BUSABASE_BASE_URL=http://localhost:15419 pnpm dev              # Desktop / OSS: open, no key
-BUSABASE_BASE_URL=https://busabase.com \
-  BUSABASE_API_KEY=… BUSABASE_SPACE_ID=… pnpm dev              # Cloud
+# Cloud: the operator or CI has already set BUSABASE_API_KEY and BUSABASE_SPACE_ID
+BUSABASE_BASE_URL=https://busabase.com pnpm dev
 ```
+
+Never write a key into a command, a file or the chat, and never ask for one to be pasted. If those two
+are not set, use the browser sign-in above.
 
 An environment key stays in the shell and is attached server-side. It must never appear in a
 committed file, and the browser must never see one. It does not replace the OAuth setup flow in an

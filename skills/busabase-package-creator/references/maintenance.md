@@ -197,7 +197,7 @@ red here is worse than no check, because it argues for stopping work that should
 proxy. Use an
 already-selected CLI or shell credential without printing it; when absent, sign in with the
 two-turn flow in the `busabase` skill's `references/connect-and-space.md` (`busabase-cli login --no-wait`, then
-`--resume-code` in a later turn), never a key pasted into chat.
+`login --resume` in a later turn), never a key pasted into chat.
 
 Exercise changed behavior at desktop and 390px when the UI changed. For a runtime-only migration,
 prove the existing UI still loads and the request plan stays within every configured Base's
