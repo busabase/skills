@@ -158,11 +158,11 @@ limits who can open the site: anyone with the address can, and the address can b
 ### A site that reads and writes workspace data: `site.access`
 
 A site's Worker uses the same `/api/v1` and the same `busabase-sdk` as every other Busabase client. The only
-difference is who it is: a visitor is not signed in, so each deploy gives the Worker an API key of its own.
+difference is who it is: a visitor is not signed in, so each deploy gives the Worker an Agent key of its own.
 
 | Binding | What it is |
 | --- | --- |
-| `env.BUSABASE_API_KEY` | Secret. An ordinary API key owned by the person who deployed: for a preview, the member whose run made it; live, whoever went live (the button, or `site-go-live` with their key) |
+| `env.BUSABASE_API_KEY` | Secret. An ordinary Agent key owned by the person who deployed: for a preview, the member whose run made it; live, whoever went live (the button, or `site-go-live` with their key) |
 | `env.BUSABASE_BASE_URL` | Where this Busabase is. Pass it as the SDK's `baseUrl`; never hard-code `busabase.com` |
 | `env.BUSABASE_SPACE_ID` | This workspace. The key works here and nowhere else |
 | `env.BUSABASE_AIRAPP_RUNTIME` | `"site"` |
@@ -187,8 +187,7 @@ Ask for the level the site needs in `airapp.json`. Leave it out and the key is r
   for, and why, before they go live.
 - **The key is never more than its owner.** It acts as that person, so it can do only what they can do in
   this workspace; it cannot reach their other workspaces or their personal Vault values; it stops working if
-  they leave. It shows in their API key list as `Site: <app name>` (`Site preview: <app name>`); deleting it
-  there cuts the site off until the next Go live.
+  they leave. Busabase manages it, so it is not in their Agent key list; turning Public off cuts the site off.
 - **The preview runs on real data,** with its own key at the same level, like every other engine. Write
   against a test Base while you build if the real one must not change.
 - **Lifecycle:** every deploy replaces the key. Turning Public off or moving the app to Trash disables the
@@ -226,7 +225,7 @@ value that cannot pass for one (`"test-key"`, not a long random string after `ap
 ### Site secrets and environment bindings
 
 A Site's generated `BUSABASE_API_KEY` authorizes workspace data access. It cannot read Space Vault
-values through `POST /api/v1/vault/runtime` (or `busabase-cli vault run`) at any API key level. Do not raise `site.access`, substitute
+values through `POST /api/v1/vault/runtime` (or `busabase-cli vault run`) at any Agent key level. Do not raise `site.access`, substitute
 an owner's key, or fall back to personal Vault values to work around that denial.
 
 For an approved integration, declare the required environment names without values. In the Site's
@@ -280,10 +279,10 @@ does not prove what a Site receives.
 
 Other engines have different boundaries. Browser and public-embed code receive no Secret plaintext.
 A Cloud remote AirApp receives Vault values as environment variables when a new run starts; stop then
-run to apply changed credentials. When an API key starts the run (you, through the CLI, MCP or
+run to apply changed credentials. When an Agent key starts the run (you, through the CLI, MCP or
 `POST /api/v1/airapps/{nodeId}/preview/start`), the app receives **only the names it declares** in
 `airapp.json`, e.g. `"vault": ["OPENAI_API_KEY"]` (at most 20, uppercase names). They resolve like
-`busabase-cli vault run`: personal → Space → API key, most specific wins. Declare nothing and it gets
+`busabase-cli vault run`: personal → Space → Agent key, most specific wins. Declare nothing and it gets
 no Vault values. One unresolved name refuses the start with the same generic not-found error and
 counts toward the key's 5-misses-in-10-minutes pause, so do not guess names: ask the user which ones
 the app needs. A run the user starts from the web app still receives their full runtime values. A local engine does not automatically inherit Cloud Vault values.
@@ -496,11 +495,11 @@ Do not conflate deployment actions with runtime data access.
 
 | Context | Client | Auth |
 | --- | --- | --- |
-| Agent creating Folder/Bases/AirApp/CRs | Busabase CLI, REST, or `createBusabaseClient` | Cloud API key or Desktop anonymous access |
+| Agent creating Folder/Bases/AirApp/CRs | Busabase CLI, REST, or `createBusabaseClient` | Cloud Agent key or Desktop anonymous access |
 | AirApp browser reading its Bases | `createBusabaseClient` against its own origin | ambient logged-in browser session |
-| A published site's Worker (`site` engine) | `createBusabaseClient` with `env.BUSABASE_BASE_URL` | the site's own API key, `env.BUSABASE_API_KEY` |
+| A published site's Worker (`site` engine) | `createBusabaseClient` with `env.BUSABASE_BASE_URL` | the site's own Agent key, `env.BUSABASE_API_KEY` |
 
-Never pass the Agent's API key into generated AirApp files. A site's key is put there by Busabase at deploy
+Never pass your own Agent key into generated AirApp files. A site's key is put there by Busabase at deploy
 time; never copy it anywhere else.
 
 ## One Path, Every Environment
@@ -608,7 +607,7 @@ Interactive apps authenticate through browser OAuth only when running standalone
 `BUSABASE_AIRAPP_RUNTIME` is unset, never because of what the hostname looks like. Use the setup UI
 only for an independently opened local `npm run dev` process. That setup offers the canonical
 Busabase Cloud origin and one custom-origin option, then submits to Hono's server-side OAuth start
-route. Do not direct the user to `busabase-cli login`, device-code login, or an API-key field.
+route. Do not direct the user to `busabase-cli login`, device-code login, or an Agent-key field.
 
 Use `createAirAppConnectGate()` from `busabase-sdk/airapp-gate` for the browser half of this
 boundary — the connect screen, the Space-selection screen, and the state machine that decides which
@@ -918,7 +917,7 @@ const cell = { attachmentId: done.attachmentId, fileName, mimeType, size: bytes.
 ```
 
 Then check the URL answers an **anonymous** request. A browser `<img>` or download link carries no
-API key, so an attachment that only resolves with credentials is an attachment the reader cannot
+Agent key, so an attachment that only resolves with credentials is an attachment the reader cannot
 open.
 
 Writing several files to one cell is a read-modify-write: send the existing array plus the new

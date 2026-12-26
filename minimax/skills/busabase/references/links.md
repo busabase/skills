@@ -131,7 +131,7 @@ and say that is what the link shows.
 - Prefer an exact URL already returned by the live API or CLI over one you assemble yourself.
   Otherwise construct it only from the confirmed base URL, Space ID, and identifiers in the
   write response or an existing confirmed read. Fetch only identifiers the link still needs.
-- **Never put an API key in a URL.** The one credential that legitimately rides in a link is the
+- **Never put an Agent key in a URL.** The one credential that legitimately rides in a link is the
   embed capability token the server itself placed in `url` / `iframeUrl`: it is read-only,
   scoped to that single target, expires at its returned `expiresAt`, and can be revoked — and it
   is minted only in the cases above. Treat every other credential as never-in-a-URL.

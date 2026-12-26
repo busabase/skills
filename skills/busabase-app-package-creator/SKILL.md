@@ -7,7 +7,7 @@ description: >-
   and its review gates — in full. Connection and write rules come from the companion `busabase`
   skill, and this entry says how to get it when it is not installed.
 metadata:
-  version: "1.18.0"
+  version: "1.19.0"
 ---
 
 # Busabase App Creator
@@ -503,7 +503,7 @@ For an explicitly selected `local-preview`, run `pnpm dev`, open the actual loca
 
 In local-preview mode, verify against **real** data before submitting anything. Open the local URL without
 `?demo=1`, choose Busabase Cloud or enter a custom Busabase origin, and complete the browser OAuth
-flow. Do not require a CLI login, device code, or pasted API key for this interactive path.
+flow. Do not require a CLI login, device code, or pasted Agent key for this interactive path.
 
 Environment bootstrap remains available for non-interactive CI and explicit operator testing:
 

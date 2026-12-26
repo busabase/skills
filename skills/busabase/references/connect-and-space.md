@@ -58,7 +58,7 @@ Rules that prevent the classic failures:
 Other paths, when they fit better:
 
 - **`login --api-key sk_…`** — non-interactive automation/CI, credential supplied via the local
-  environment or a secret manager. Never ask the user to paste an API key into chat, and never
+  environment or a secret manager. Never ask the user to paste an Agent key into chat, and never
   print, quote, or summarize a credential.
 - **Interactive menu** (a human at a TTY runs plain `busabase-cli login`) — explains
   local / Cloud / self-hosted and handles everything itself; nothing for you to do.
@@ -67,8 +67,10 @@ Other paths, when they fit better:
 
 ## Cloud: confirm the target space before you write
 
-A Cloud API key belongs to the **user**, not to a space — it works across **every space the
-user is a member of**. Each request targets one space via the `x-busabase-space` header.
+An Agent key (formerly "API key"; still `BUSABASE_API_KEY` and `--api-key`) is your signed-in
+state: you act as its owner, within their role, until it expires or they revoke it. It belongs to
+the **user**, not to a space — it works across **every space the user is a member of**. Each
+request targets one space via the `x-busabase-space` header.
 With exactly one space the header is optional; **when the key spans multiple spaces, a write
 with no `x-busabase-space` header is rejected with `400`** (it lists your spaces) rather than
 silently guessing. Always confirm the target before the first write of a session:
