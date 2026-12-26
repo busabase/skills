@@ -2,6 +2,7 @@
 name: busabase
 description: "通过已连接的 Busabase MCP 读取和更新团队工作区中的记录、文档、文件与技能。当用户要查客户、读团队资料、保存工作结果、记录跟进、提交或审查变更，或提供 Busabase URL（链接）时使用。代码仓库自身的开发规范仍以仓库为准。"
 metadata:
+  version: "1.18.0"
   display_name: "Busabase"
   display_description: "让豆包使用团队与 AI 共享的记录、文档和技能，保存工作结果，并明确每次变更的生效或待审状态。"
   icon: "./assets/icon.png"

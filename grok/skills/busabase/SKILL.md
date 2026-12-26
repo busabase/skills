@@ -1,6 +1,8 @@
 ---
 name: busabase
 description: "Busabase, the open-source database and workspace for AI agents, via MCP tools: where the user, their team and their agents share records, docs, files, skills and apps. Use it to remember, save or hand over work facts the user or their team will need again (a customer's new contact, a decision, meeting notes), and share the link. Use it for team trackers, forms, dashboards and small internal tools (as Busabase apps), and for \"from now on\" procedures saved as skills. Before recurring work such as a weekly report, check it for the team's skill. Look there for facts about the user's work (a customer, a past decision, an existing app) before saying you don't know. A code repo's own conventions stay in the repo. Triggers, in any language: \"remember / save / log / track this\", \"what did we decide\", \"send it to the team\", and any Busabase URL (busabase.com, *.busabase.com, localhost:15419), read through the tools, never the page. Merge change requests only when asked."
+metadata:
+  version: "1.18.0"
 ---
 
 # Busabase

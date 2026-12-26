@@ -8,6 +8,8 @@ description: >-
   a busabase template or template skill, and for auditing, upgrading, extending, or migrating an
   identified AirApp, including approved changes to its UI, files, Folder, Bases, Views, data, and
   related native resources while preserving everything outside the requested scope.
+metadata:
+  version: "1.18.0"
 ---
 
 # Busabase App Creator
