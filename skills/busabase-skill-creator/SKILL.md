@@ -6,6 +6,8 @@ description: >-
   carries the complete app-creator contract — how a package is formatted, versioned and verified —
   in full. Connection and write rules come from the companion `busabase` skill, and this entry says
   how to get it when it is not installed.
+metadata:
+  version: "1.18.0"
 ---
 
 # Busabase App Creator

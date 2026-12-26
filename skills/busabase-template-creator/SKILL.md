@@ -7,6 +7,8 @@ description: >-
   clean `busabase-cli check`. Use when contributing to or auditing github.com/busabase/templates,
   when a template looks correct but reads cheap, or before publishing a batch. Delegates format and
   correctness to busabase-app-creator; this skill only adds the publishing bar on top.
+metadata:
+  version: "1.18.0"
 ---
 
 # Busabase Template Creator

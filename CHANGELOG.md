@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Every published skill, in every plugin, carries the same `metadata.version`, so a setup guide can
+  tell whether the installed copy is new enough. Plugin versions: Claude 0.4.20, Codex 0.3.26,
+  WorkBuddy 1.1.11, Doubao 1.0.9, Gemini, Cursor and Antigravity 0.4.8, Copilot, Grok, Kimi, Kiro
+  and Perplexity 1.0.8.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.18.0: an
   owner's or admin's agent can create a space and set its name, description, short name and join
   link (`spaces create`, `space-settings`). It asks the user before opening a join link, and new
