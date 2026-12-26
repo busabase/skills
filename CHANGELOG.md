@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.19.0: the
+  agent can list the external agents the user has connected, hand one a message and read its answer
+  (`agents list`, `ask`, `get-answer`, `stop`). It never does so on its own initiative: the user asks
+  for it, or agrees to the exact message first.
+
+- Every `busabase` skill: one of a space's own skills can be put on the user's machine with
+  `skill link`, only when the user asks. It leaves a pointer, never a copy.
+
+- Every skill: the API key is called an Agent key. `BUSABASE_API_KEY`, `--api-key` and the headers
+  keep their names.
+
+- `busabase` (and the copies above): a Skill field in a Base can carry its own agent prompts
+  (`nodes set-agent-prompts --field-id`).
+
+- Skill version 1.19.0. Plugin versions: Claude 0.4.21, Codex 0.3.27, WorkBuddy 1.1.12, Doubao
+  1.0.10, Gemini, Cursor and Antigravity 0.4.9, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.9,
+  MiniMax and the OpenClaw package 1.0.11.
+
 - Every published skill, in every plugin, carries the same `metadata.version`, so a setup guide can
   tell whether the installed copy is new enough. Plugin versions: Claude 0.4.20, Codex 0.3.26,
   WorkBuddy 1.1.11, Doubao 1.0.9, Gemini, Cursor and Antigravity 0.4.8, Copilot, Grok, Kimi, Kiro

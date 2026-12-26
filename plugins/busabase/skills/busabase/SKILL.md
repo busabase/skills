@@ -2,7 +2,7 @@
 name: busabase
 description: "Busabase, the open-source database and workspace for AI agents, via MCP tools: where the user, their team and their agents share records, docs, files, skills and apps. Use it to remember, save or hand over work facts the user or their team will need again (a customer's new contact, a decision, meeting notes), and share the link. Use it for team trackers, forms, dashboards and small internal tools (as Busabase apps), and for \"from now on\" procedures saved as skills. Before recurring work such as a weekly report, check it for the team's skill. Look there for facts about the user's work (a customer, a past decision, an existing app) before saying you don't know. A code repo's own conventions stay in the repo. Triggers, in any language: \"remember / save / log / track this\", \"what did we decide\", \"send it to the team\", and any Busabase URL (busabase.com, *.busabase.com, localhost:15419), read through the tools, never the page. Merge change requests only when asked."
 metadata:
-  version: "1.18.0"
+  version: "1.19.0"
 ---
 
 # Busabase
@@ -13,13 +13,13 @@ ChangeRequest with a message and a diff. It lands at once when your connection h
 person's review otherwise.
 
 The plugin supplies the hosted MCP connection and browser-based OAuth. Do not ask the user for an
-API key, read `~/.busabase/.env`, or use curl as a substitute for the bundled MCP tools.
+Agent key, read `~/.busabase/.env`, or use curl as a substitute for the bundled MCP tools.
 
 ## When asked to connect or set up Busabase
 
 Treat “帮我连接 busabase” / “connect Busabase” as a connection request. Verify the bundled
 connection with `auth_verify`; if disconnected, follow **Connection recovery** below. Never
-replace the plugin's OAuth flow with an API key pasted into chat. Connecting another tool to
+replace the plugin's OAuth flow with an Agent key pasted into chat. Connecting another tool to
 Busabase (“接入 Linear”, “connect Slack”) is different: see **The user's other tools:
 Integrations**.
 
@@ -290,6 +290,10 @@ space live with `busabase-cli space overview --space-id <id>`, as the signed-in 
 the user asks what the shortcut put on this machine or wants it gone, answer plainly and in full:
 it is one small file with the space's id and server, no data, and `busabase-cli skill space --help`
 shows how to remove it.
+
+One of a space's own skills can be put on this machine the same way, also only when the user asks
+for it: `busabase-cli skill link --help` shows how, and how to remove it. It leaves a pointer, never
+a copy. Do not suggest it: every skill in a connected space already works without it.
 
 ## Review decisions
 

@@ -141,6 +141,15 @@ npx --yes busabase-cli@latest bases create-field --base-id <base-id> --slug docs
 # {"docs":[{"assetId":"...","attachmentId":"...","url":"...","fileName":"main.pdf","mimeType":"application/pdf","size":1234,"path":"contracts/2026/main.pdf"}]}
 # Moving a file = rewriting its "path" in a record update; send the whole array back.
 
+# skill fields store exactly what a drive field does, with SKILL.md at the root. To use the skill in
+# a cell, read the record, then each file's text by its assetId (`assets read-lines`), and treat the
+# record's other fields as the context of the job. To change it, upload the new file, swap only that
+# file's entry, and leave every other entry and other records' cells alone:
+npx --yes busabase-cli@latest bases create-field --base-id <base-id> --slug playbook --name "Playbook" --field-type skill
+# prompts of its own for that column, offered in every record's cell (the target line names the
+# record). Needs write access; replaces the whole list. One record's own steps go in its SKILL.md:
+npx --yes busabase-cli@latest nodes set-agent-prompts --node-id <base-node-id> --field-id <field-id> --file prompts.json
+
 # appUser fields (Busabase Cloud) hold ONE app user id ("apu_…") — an end user who signed in to an
 # AirApp of this space, not a member. The value is a plain string; the UI shows their email. An app's
 # server can pass this field as `ownerField` to `app-users records/query`. Template export drops the
@@ -199,7 +208,7 @@ npx --yes busabase-cli@latest grep --pattern "60-day notice" --sources files --o
 - Write the record before `put-text`. A file that is not on any record yet is refused with
   `Asset not found`, even for a write-level key. Until the text lands the file shows up in `missing`.
 - `put-text` needs a write-level key. A changeRequest or read key is refused with
-  `This API key's permission level (changeRequest) does not allow workbench.assets.putText`. A
+  `This Agent key's permission level (changeRequest) does not allow workbench.assets.putText`. A
   changeRequest record also stays in review and does not mount its file until it is merged, so ask
   someone with a write-level key to run `put-text` after the merge, and say the text is not supplied
   yet. Don't report the file as searchable.
@@ -474,7 +483,7 @@ Each file carries `createdBy` (the actor id that first uploaded it) and `created
 avatar, or null when the id matches no known user). `GET /assets` and `GET /assets/{assetId}` carry
 the same two fields, and `GET /nodes/{nodeId}` answers who created the node itself under
 `attribution`. State the limits with the answer: replacing a file at the same path keeps its first
-uploader, and an upload made with someone's API key can be recorded under that person.
+uploader, and an upload made with someone's Agent key can be recorded under that person.
 
 If `createdBy` is absent, the server is older or this is a public share or embed read. Do not
 report that Busabase does not record uploaders. An older server may still return it on file results
@@ -497,7 +506,7 @@ and the live server contract to check support; an updated skill alone does not u
 
 ### When a 403 says you lack permission
 
-The error envelope's `hint` names the endpoint and the API-key level it needs, read from the same
+The error envelope's `hint` names the endpoint and the Agent-key level it needs, read from the same
 policy the server enforces. `busabase-cli schema <id>` shows that level too. Levels are ordered
 `read` < `changeRequest` < `write` < `manage`; a `changeRequest` key can propose but deliberately
 cannot merge its own proposal, which is the approval model working as designed, not a bug to
@@ -541,13 +550,13 @@ npx --yes busabase-cli@latest vault run --profile task-x --name DB_URL:DATABASE_
   (missing, or not readable by this key; the error does not say which), `3` means the key may not
   read the Vault (`read`-level keys, a viewer reading Space values, MCP), and `7` means the key's
   Vault reads are paused after repeated misses. `vault run` never retries a `7`.
-- One API key per task works well. The user adds the secret to that key in **Account Settings →
-  Vault** (an API key override). Values resolve personal → Space → API key, most specific wins.
+- One Agent key per task works well. The user adds the secret to that key in **Account Settings →
+  Vault** (an Agent key override). Values resolve personal → Space → Agent key, most specific wins.
   The stderr line names the layer each value came from.
 - The REST call behind it is `POST /api/v1/vault/runtime` with `{"names": [...]}`. It returns the
   values in the response body, so do not call it from an agent shell: the output would enter your
   context. `GET /api/v1/vault/runtime` (the old full export) answers `405`, and `/api/v1/vault`
-  (list/replace/clear) refuses every API key.
+  (list/replace/clear) refuses every Agent key.
 
 ## 2. `curl` — quick, zero install
 

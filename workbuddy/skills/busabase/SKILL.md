@@ -2,7 +2,7 @@
 name: busabase
 description: "Busabase, the open-source database and workspace for AI agents, via MCP tools: where the user, their team and their agents share records, docs, files, skills and apps. Use it to remember, save or hand over work facts the user or their team will need again (a customer's new contact, a decision, meeting notes), and share the link. Use it for team trackers, forms, dashboards and small internal tools (as Busabase apps), and for \"from now on\" procedures saved as skills. Before recurring work such as a weekly report, check it for the team's skill. Look there for facts about the user's work (a customer, a past decision, an existing app) before saying you don't know. A code repo's own conventions stay in the repo. Triggers, in any language: \"remember / save / log / track this\", \"what did we decide\", \"send it to the team\", and any Busabase URL (busabase.com, *.busabase.com, localhost:15419), read through the tools, never the page. Merge change requests only when asked."
 metadata:
-  version: "1.18.0"
+  version: "1.19.0"
 ---
 
 # Busabase
@@ -14,14 +14,14 @@ person's review otherwise.
 
 This WorkBuddy connector supplies the hosted MCP connection. WorkBuddy's cloud runs the browser
 OAuth authorization and stores and refreshes the token, so the tools need no setup inside the
-conversation. Do not ask the user for an API key, read `~/.busabase/.env`, or use curl as a
+conversation. Do not ask the user for an Agent key, read `~/.busabase/.env`, or use curl as a
 substitute for the connector's MCP tools.
 
 ## When asked to connect or set up Busabase
 
 Treat “帮我连接 busabase” / “connect Busabase” as a connection request. Verify the bundled
 connection with `auth_verify`; if disconnected, follow **Connection recovery** below. Never
-replace the plugin's OAuth flow with an API key pasted into chat. Connecting another tool to
+replace the plugin's OAuth flow with an Agent key pasted into chat. Connecting another tool to
 Busabase (“接入 Linear”, “connect Slack”) is different: see **The user's other tools:
 Integrations**.
 
@@ -293,6 +293,10 @@ the user asks what the shortcut put on this machine or wants it gone, answer pla
 it is one small file with the space's id and server, no data, and `busabase-cli skill space --help`
 shows how to remove it.
 
+One of a space's own skills can be put on this machine the same way, also only when the user asks
+for it: `busabase-cli skill link --help` shows how, and how to remove it. It leaves a pointer, never
+a copy. Do not suggest it: every skill in a connected space already works without it.
+
 ## Review decisions
 
 - Listing or inspecting the review queue is always safe.
@@ -309,13 +313,13 @@ shows how to remove it.
 Connector installation and authorization are separate states. WorkBuddy runs the OAuth flow in its
 cloud and keeps the token; the user only ever authorizes in the browser.
 
-- **Scope.** The connector requests the single `mcp` scope. On Busabase's consent page the user
-  picks an existing API key or creates one, and that key's level decides what you can do:
+- **Scope.** The connector requests the single `mcp` scope. On Busabase's consent page WorkBuddy
+  gets an Agent key of its own, and the level the user picks for it decides what you can do:
   Read-view-only, Change Request (propose, never merge), Write data, or Manage, always within the
   signed-in user's own permissions. A call the level does not allow, such as a write on a
   read-only key or a merge on a Change Request key, fails with a permission error. Tell the user
   which level the task needs instead of retrying.
-- **Expiry.** WorkBuddy refreshes the access token on its own. The API key chosen at consent can
+- **Expiry.** WorkBuddy refreshes the access token on its own. The Agent key created at consent can
   still expire, be deleted, or be downgraded; after that every call fails with an authorization
   error.
 - **Common errors.** If the Busabase tools are missing, or calls return 401, `unauthorized`, or

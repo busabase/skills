@@ -44,7 +44,7 @@ When the user wants to model something new, start from one of these (or design a
 with 4–6 typed fields the same way). **Always show the planned shape and get a yes before
 creating** — that's good practice regardless of whether the write ends up reviewed or merged
 immediately. Field types: `text`, `longtext`, `markdown`, `html`, `number`, `date`, `checkbox`,
-`select`, `multiselect`, `url`, `email`, `phone`, `attachment`, `drive`, `code`, `relation`, plus
+`select`, `multiselect`, `url`, `email`, `phone`, `attachment`, `drive`, `skill`, `code`, `relation`, plus
 system types (`auto_number`, `created_time`, `ai_summary`, `ai_tags`, …).
 
 **Files: `attachment` or `drive`?** Both hold uploaded files and show the same thumbnails in a
@@ -57,6 +57,12 @@ grid cell. Pick by how many files a record collects and whether people will want
   folders, not one field per kind. Each file carries a folder `path` (e.g.
   `client/proposal.pdf`), the record page shows them as a folder tree, and moving a file is
   rewriting its `path`. When unsure and the count will keep growing, start with `drive`.
+
+**`skill` — when each record has its own way of being done.** Its value is a `drive` value whose
+files are a skill (`SKILL.md` for agents, `README.html` for people); the cell shows the skill's
+name and description, and opens like a Skill node. Use it for a per-client delivery playbook, say.
+When many records share one procedure, write one skill node instead and don't copy it into rows.
+Converting drive ⇄ skill keeps every file and folder.
 
 Neither a folder nor a second file field keeps files from someone who can open the record: they
 see every field of it. Files a reader must not see (internal notes kept from a client) belong in

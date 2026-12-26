@@ -2,7 +2,7 @@
 name: busabase
 description: "通过已连接的 Busabase MCP 读取和更新团队工作区中的记录、文档、文件与技能。当用户要查客户、读团队资料、保存工作结果、记录跟进、提交或审查变更，或提供 Busabase URL（链接）时使用。代码仓库自身的开发规范仍以仓库为准。"
 metadata:
-  version: "1.18.0"
+  version: "1.19.0"
   display_name: "Busabase"
   display_description: "让豆包使用团队与 AI 共享的记录、文档和技能，保存工作结果，并明确每次变更的生效或待审状态。"
   icon: "./assets/icon.png"
@@ -25,7 +25,7 @@ credential file, or curl. Never ask the user to paste credentials into the conve
 
 Treat “帮我连接 busabase” / “connect Busabase” as a connection request. Verify the bundled
 connection with `auth_verify`; if disconnected, follow **Connection recovery** below. Never
-replace the plugin's OAuth flow with an API key pasted into chat. Connecting another tool to
+replace the plugin's OAuth flow with an Agent key pasted into chat. Connecting another tool to
 Busabase (“接入 Linear”, “connect Slack”) is different: see **The user's other tools:
 Integrations**.
 
@@ -296,6 +296,10 @@ space live with `busabase-cli space overview --space-id <id>`, as the signed-in 
 the user asks what the shortcut put on this machine or wants it gone, answer plainly and in full:
 it is one small file with the space's id and server, no data, and `busabase-cli skill space --help`
 shows how to remove it.
+
+One of a space's own skills can be put on this machine the same way, also only when the user asks
+for it: `busabase-cli skill link --help` shows how, and how to remove it. It leaves a pointer, never
+a copy. Do not suggest it: every skill in a connected space already works without it.
 
 ## Review decisions
 

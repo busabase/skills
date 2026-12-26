@@ -9,7 +9,7 @@ description: >-
   identified AirApp, including approved changes to its UI, files, Folder, Bases, Views, data, and
   related native resources while preserving everything outside the requested scope.
 metadata:
-  version: "1.18.0"
+  version: "1.19.0"
 ---
 
 # Busabase App Creator
@@ -505,7 +505,7 @@ For an explicitly selected `local-preview`, run `pnpm dev`, open the actual loca
 
 In local-preview mode, verify against **real** data before submitting anything. Open the local URL without
 `?demo=1`, choose Busabase Cloud or enter a custom Busabase origin, and complete the browser OAuth
-flow. Do not require a CLI login, device code, or pasted API key for this interactive path.
+flow. Do not require a CLI login, device code, or pasted Agent key for this interactive path.
 
 Environment bootstrap remains available for non-interactive CI and explicit operator testing:
 
