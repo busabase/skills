@@ -509,9 +509,12 @@ Environment bootstrap remains available for non-interactive CI and explicit oper
 
 ```bash
 BUSABASE_BASE_URL=http://localhost:15419 pnpm dev              # Desktop / OSS
-BUSABASE_BASE_URL=https://busabase.com \
-  BUSABASE_API_KEY=… BUSABASE_SPACE_ID=… pnpm dev              # Cloud
+# Cloud: the operator or CI has already set BUSABASE_API_KEY and BUSABASE_SPACE_ID
+BUSABASE_BASE_URL=https://busabase.com pnpm dev
 ```
+
+Never write a key into a command, a file or the chat, and never ask for one to be pasted. If those two
+are not set, use the browser sign-in above.
 
 Confirm the configured Bases return real records. The interactive local path authenticates the user
 through a delegated API permission grant; the deployed AirApp instead uses the viewer's ambient

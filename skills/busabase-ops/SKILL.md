@@ -9,6 +9,8 @@ description: >-
   running, maintaining or tidying a Busabase workspace rather than building an app; it is the
   operator's entry point and carries the full busabase skill — connection guide, command cookbook,
   API / MCP reference and the operating discipline — in full, so it stands alone.
+metadata:
+  version: "1.18.0"
 ---
 
 # Busabase
@@ -49,10 +51,11 @@ create something small, invite a friend, or use an invitation to join someone el
 Recommend one that fits the user, and act only after their choice. Templates are one starting
 point; do not make installing a template the only next step.
 
-**Busabase is the open-source database and workspace for AI agents** — the user and their agents
-share the same structured data, docs, files, skills, and apps. You write into it through a
-**ChangeRequest**: every change carries a message, a diff, an author, and an audit trail, instead of
-mutating a table invisibly.
+**Busabase is the open-source database and workspace for AI agents** — a database, a knowledge base,
+an apps library and a skills hub in one place, shared by the user and their agents: structured data in
+Bases, knowledge in docs and files, tools as apps, and ways of working as skills. You write into it
+through a **ChangeRequest**: every change carries a message, a diff, an author, and an audit trail,
+instead of mutating a table invisibly.
 
 ```txt
 Ordinary table / wiki / Notion
@@ -182,17 +185,17 @@ curl -s -o /dev/null -w '%{http_code}' "$BUSABASE_BASE_URL/api/v1/bases"   # no 
   never reaches the user):
 
 ```bash
-# Turn 1 — returns verification_url + resume_code IMMEDIATELY, writes nothing:
+# Turn 1 — returns verification_url IMMEDIATELY; signs nothing in yet:
 npx --yes busabase-cli@latest login --no-wait --output json
 # → send verification_url to the user VERBATIM (never re-encode/re-wrap it; pair it with
 #   `busabase-cli qrcode "<url>" --out-file qr.png` and show the image), then END YOUR TURN.
 # Turn 2 — after the user says they approved:
-npx --yes busabase-cli@latest login --resume-code <resume_code>
+npx --yes busabase-cli@latest login --resume
 ```
 
-Do **not** restart login while a link is pending — a restart invalidates it. If the installed
-CLI predates `--no-wait` (unknown-option error), fall back to
-`busabase-cli login --device-code --no-browser` with a runner timeout ≥ 900s.
+Do **not** restart login while a link is pending — a restart invalidates it. On an unknown-option
+error the installed CLI is older: for `--resume`, run the finishing command turn 1 gave in `hint`;
+for `--no-wait`, use `busabase-cli login --device-code --no-browser` with a runner timeout ≥ 900s.
 Never ask the user to paste an API key into chat, and never print or quote a credential.
 On Cloud, confirm the target space before the first write of a session — full procedure, the
 `x-busabase-space` header rules, and multi-account handling: read
@@ -235,12 +238,6 @@ Every path shape, slug → space id, another deployment's login, and embed links
    Copies older than 1.12.0 never check, so the first time a session uses a plain `busabase-cli`,
    run `busabase-cli --version` once; if it is below 1.12.0, ask the same way and on a yes run
    `npm i -g busabase-cli@latest` yourself.
-   The CLI also checks once a day whether this skill (installed with `npx skills add`) has a new
-   version, but never replaces it on its own. When a stderr line says so, ask the same way —
-   "The Busabase skill has a new version; shall I update it?" / "Busabase 技能有新版本，要我帮你更新吗？"
-   — and only on a yes run the command it gives (`busabase-cli skill update`); on a no, don't
-   ask again this session. The new copy loads in your next session. If it reports local edits,
-   tell the user, and replace their copy only if they ask for that.
 2. **`curl`** — zero install. On Cloud add `Authorization: Bearer` + `x-busabase-space` headers.
 3. **OpenAPI / MCP** — the complete live surface: `$BUSABASE_BASE_URL/api/v1/openapi.json`
    (browsable at `/api/v1/doc`), or MCP at `$BUSABASE_BASE_URL/api/mcp`.
@@ -398,6 +395,18 @@ approval is the human's decision; report that it is waiting rather than treating
 Confirming the space, credentials and the write loop itself live in "On every task", "Connect" and
 "The one rule".
 
+## Plan how a record opens
+
+When designing a Base, you can suggest a record layout in the first proposal if it helps the
+user's work. For example, sales may need the next call first while finance needs the balance.
+A View controls the list. A record layout can pin up to 8 compact fields from that Base and
+group fields the user wants together. The primary field already supplies the title. Keep
+relations, lookups, files and long text in the body.
+
+Skip suggestions on routine record tasks or after a decline. Only write a layout the user
+requested or accepted. Once the Base exists, check its fields and look for a matching layout
+before creating one. See the [layout recipe](references/cli-cookbook.md#how-a-record-reads-record-layouts).
+
 ## Write for the reviewer
 
 A human reads what you write — in the review inbox while it waits for review, in the history once
@@ -475,27 +484,64 @@ for it. A skill that lacks one already offers "Make its overview page" among its
 
 ## Space skills
 
-This needs `busabase-cli`; where it is not available, skip this section.
-A space has its own skill only when one of its admins creates it in the web app (Connect agents
-→ Invite teammates): a short name such as `chayan`, so a message that starts with "/chayan" reaches
-that space. A space without one has none — nothing is generated for it automatically, and you
-do not create one yourself.
+Some spaces have a short name, such as `/nanfeng`, that works as a skill of its own. Whether to
+have one is the user's decision, made on the website: when they want a shortcut to a space, tell
+them to open that space in the browser → **Connect agents** (接入 Agent). An owner or admin names
+the space there, and the prompt they copy from that dialog sets the shortcut up in whichever agent
+they paste it into. Do not create, install or change these skills yourself unless you are
+following that prompt.
 
-- To install it on this machine, run `busabase-cli skill space` (`--space <id, slug or name>`
-  for another of the user's spaces). It prints the name to use: tell the user in one plain
-  sentence, in their language — e.g. "Done: start a message with /chayan and I'll work in that
-  space." / "装好了，以后用 /chayan 开头，我就去这个空间里查、写。" If it says the space has no
-  skill, there is nothing to install.
-- The installed skill is a pointer: it names the space and the server, never the space's tables,
-  records or docs. When it is used, read the space live first with
-  `busabase-cli space overview --space-id <id>` — its rules, Bases, apps and team skills, as the
-  signed-in user may see them — and pass that `--space-id` on every command.
-- Older CLI versions wrote a `busabase-space-<slug>` index skill for every space they touched.
-  The CLI now deletes the ones it generated by itself (never a hand-written skill);
-  `busabase-cli skill space --forget` also clears copies kept in a project folder.
-- If the user asks what was installed, where, or how to undo it, answer plainly and in full: the
-  file location, that it holds only the space id and server, and
-  `busabase-cli skill space --remove`.
+When a message starts with such a name and its skill is installed, follow that skill: it reads the
+space live with `busabase-cli space overview --space-id <id>`, as the signed-in user may see it. If
+the user asks what the shortcut put on this machine or wants it gone, answer plainly and in full:
+it is one small file with the space's id and server, no data, and `busabase-cli skill space --help`
+shows how to remove it.
+
+## Creating a space and setting it up (Cloud)
+
+With an owner's or admin's `manage` key, the user need not open the website for any of this:
+
+- `busabase-cli spaces create --name "<name>"` makes a new space and returns its `id`: pass that as
+  `--space-id` from then on. Create one only when the user asks for a new space, never as a
+  workaround. At the plan's limit it answers 403 with an upgrade link: give it to the user, who
+  pays on that page themselves.
+- `busabase-cli space-settings get` shows the name, description, short name and join address.
+  `space-settings update --name … --description … --skill-name … --skill-display-name …` changes
+  only what you pass. Anyone with an invite link can read the description, so keep private facts
+  out of it. Set or change the short name only when the user asks you for one: it is the same name
+  they would give on the website, and installing the shortcut still follows the rule above.
+- `space-settings set-join-link --enabled` turns on one fixed address where people outside the
+  space can join. **Ask first**, in one plain question that says who could come in and whether
+  someone approves them. New links need approval; add `--no-requires-approval` only when the user
+  says anyone may walk in. `--no-enabled` closes it at once.
+
+A `write` key is refused with 403; sign-ins before this default changed, and members, have one.
+Tell the user that this needs Manage access, start the two-turn login again, and ask them to choose
+**Manage** on the approval page. If they are not an owner or admin, say who can do it instead. A 404
+means an older server or the open-source / Desktop edition: use the web there.
+
+## Plan, renewal and upgrades (Cloud)
+
+`busabase-cli space-billing get --output json` returns the space's plan, `paidUntil`, usage against
+its limits, and, for an owner or admin, what each plan costs with a `checkoutUrl`.
+
+- Use it when the user asks about their plan, or when a limit or an expired plan has actually
+  stopped the task. Say it once, with the date, the seats and the price; never push an upgrade.
+- When a call is refused because of the plan (`USAGE_LIMIT_EXCEEDED`, `…_PLAN_REQUIRED`, "upgrade"),
+  stop there and tell the user in two sentences: what you were doing, what ran out (used / limit),
+  and that upgrading lets you finish. Give the link from the error verbatim (`upgradeUrl`, or in the
+  message), or the `checkoutUrl` from `space-billing get`. It opens checkout with the space chosen;
+  signed out, they sign in first and land there. Also name the free way out when there is one, such
+  as archiving unused nodes. Once they have paid, check with `space-billing get` and carry on with
+  the original task from where it stopped, without asking them to repeat it.
+- To renew or upgrade, give the user the `checkoutUrl` verbatim. They sign in, choose how to pay,
+  accept the refund terms and pay. You never do that part for them, not in a browser either, and you
+  never ask for card details. Prices are list prices in cents; the checkout page has the final one.
+- When they say it is done, run the command again and tell them the new plan and date. If nothing
+  changed yet, say so, wait a minute and check once more.
+- `renewsAutomatically: true` means there is nothing to pay now. To change or cancel a card
+  subscription, or get a refund, send them to `billingUrl`. With `contactSalesUrl`, plans go through
+  sales. Not an owner or admin: say who can pay instead.
 
 ## Setting up a space's welcome page
 
@@ -629,10 +675,11 @@ When you build one (the graph is the node's content), prefer code over special s
 - A `function` step with `code` runs that JavaScript on the server: `input` holds the run's data,
   `await fetch()` answers like the standard fetch (`res.json()`), and the returned object is the
   step's output (`steps.<id>.<field>`). Use it to call an agent's API, post to WeCom/Slack, or reshape
-  data. Keys in code are visible to anyone who can open the workflow. For packages, Node's `crypto`,
-  Python, or minutes of work, set `runIn: "sandbox"` with `language` (`"javascript"` or `"python"`)
-  and `packages` (space-separated npm/pip specs): the code is the same function body, runs on a
-  machine started for the step, and the run waits for it (a request trigger answers `202` first).
+  data. Anyone who can open the workflow sees the code, so keys go in `secrets` (below). For
+  packages, Node's `crypto`, Python, or minutes of work, set `runIn: "sandbox"` with `language`
+  (`"javascript"` or `"python"`) and `packages` (space-separated npm/pip specs): the code is the
+  same function body, runs on a machine started for the step, and the run waits for it (a request
+  trigger answers `202` first).
   Sandboxes need a Sandock and, on Cloud, a plan that includes AirApp remote engines.
 - A `webhook` step with `signingSecret` (a random 16–100 character string such as `whsec_` plus 32
   URL-safe characters) signs its request so the receiver can verify it came from the step:
@@ -646,6 +693,40 @@ When you build one (the graph is the node's content), prefer code over special s
   that returns `{ response: … }` answers the caller; otherwise the caller gets `202 { runId }`.
 - `eventName: "schedule"` with `schedule: { unit: "days", at: "10:00", timezone: "Asia/Shanghai" }`
   runs every day at that local time.
+- An `agent` step hands the work to one of the space's connected agents (`agentSlug`, such as
+  `claude-acp`): `prompt`, an optional skill to read first (`skillNodeId`, `skillFilePath`),
+  `access` (`read` or `changeRequest`), `timeoutMinutes` (default 30; waiting for the agent to come
+  online counts), `session` (`new` or `continue`), `onPermission` (`ask` pauses the run and notifies
+  the person it runs as; `decline` refuses; either way the agent may use Busabase itself, within
+  `access`), and `keepInternal` (default true: tell the agent to keep results in Busabase). Its
+  output is `reply` (the agent's last message, which the step asks to be the whole result), `title`
+  and `agentSessionId`; a run that fails on the step keeps the conversation in `pause.agentSessionId`.
+- Secrets go in by name, never as values: a `function` step lists Vault item names in `secrets` and
+  reads `secrets.NAME` in its code, and a `webhook` header value may contain `{{secrets.NAME}}`. The
+  values come from the Vault of the person the run acts as and are masked in outputs and logs.
+
+### Schedules
+
+For "every morning at 8:30, do X", create a schedule rather than writing a graph: it builds the
+workflow (a schedule trigger, one step, the end) for you. The Schedules page lists every scheduled
+workflow in the space, including ones built on a canvas.
+
+- `busabase-cli schedules list` shows each one's timing, next run, whether it is paused, and its last
+  run with the error if it failed.
+- `busabase-cli schedules create --name "Morning brief" --schedule-json
+  '{"unit":"days","at":"08:30","timezone":"Asia/Shanghai"}' --action-json
+  '{"kind":"agent","agentSlug":"claude-acp","skillNodeId":"nod_123","skillFilePath":"modules/morning-brief/SKILL.md","prompt":"Write the morning brief for today."}'`.
+  `kind` can also be `function` (`code`, plus `runIn`, `language`, `packages`, `secrets`) or
+  `webhook` (`method`, `url`, `headers`). For an agent, `--save-result-json
+  '{"baseId":"…","titleField":"title","replyField":"body"}'` keeps each answer as a new record. An
+  unknown `agentSlug` answers 400 with the agents available here. The canvas names the steps
+  "Schedule", "Save the result" and "End"; for a user who works in another language pass
+  `--step-labels-json '{"trigger":"定时","save":"保存结果","end":"结束"}'` in theirs.
+- `update --node-id <id>` edits a schedule that still has that shape; after someone adds steps on the
+  canvas it answers 409, and it is edited there. `pause` and `resume --node-id <id>` turn it off and
+  on. Run it now with `workflows start`, retry a failed run with `workflows retry`.
+- Create, change, pause or resume a schedule only when the user asks. Runs act as whoever last turned
+  it on, so resuming one makes its runs yours.
 - To act on many records (a scheduled run has none), add an `action` step with
   `actionName: "find_records"`, `baseId`, an optional `viewId` (only what that View shows), and
   `limit` (default 50, at most 200). Its output is `records`, `count`, `total`, `truncated`. With

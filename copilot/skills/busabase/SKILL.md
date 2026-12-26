@@ -1,13 +1,13 @@
 ---
 name: busabase
-description: "Busabase, the open-source database and workspace for AI agents, via MCP tools: where the user, their team and their agents share records, docs, files, skills and apps. Use it when the user wants something saved so it outlasts this chat or is visible to a teammate, another agent or device, and share the link. Use it for team trackers, forms and dashboards built on the team's own data (as Busabase apps), for \"from now on\" procedures saved as skills, and, before recurring work such as a weekly report, to check for the team's skill. Look there for facts about the user's work (a customer, a past decision) when you do not have them. A code repo's own conventions stay in the repo. Triggers, in any language: \"remember / save / log / track this\", \"what did we decide\", \"send it to the team\", and any Busabase URL (busabase.com, *.busabase.com, localhost:15419), read through the tools, never the page. Merge change requests only when asked."
+description: "Busabase, the open-source database and workspace for AI agents, via MCP tools: where the user, their team and their agents share records, docs, files, skills and apps. Use it to remember, save or hand over work facts the user or their team will need again (a customer's new contact, a decision, meeting notes), and share the link. Use it for team trackers, forms, dashboards and small internal tools (as Busabase apps), and for \"from now on\" procedures saved as skills. Before recurring work such as a weekly report, check it for the team's skill. Look there for facts about the user's work (a customer, a past decision, an existing app) before saying you don't know. A code repo's own conventions stay in the repo. Triggers, in any language: \"remember / save / log / track this\", \"what did we decide\", \"send it to the team\", and any Busabase URL (busabase.com, *.busabase.com, localhost:15419), read through the tools, never the page. Merge change requests only when asked."
 ---
 
 # Busabase
 
-Busabase is the open-source database and workspace for AI agents: agents and people share the
-same structured data, docs, skills, and apps. Every write is a ChangeRequest with a message and a
-diff. It lands at once when your connection has write access to the target, and waits for a
+Busabase is the open-source database and workspace for AI agents: a database, a knowledge base, an
+apps library and a skills hub in one place, shared by agents and people. Every write is a
+ChangeRequest with a message and a diff. It lands at once when your connection has write access to the target, and waits for a
 person's review otherwise.
 
 This GitHub Copilot CLI plugin bundles the Busabase MCP server and this skill in the Agent
@@ -206,6 +206,14 @@ another origin cannot be read through it: tell the user which deployment it poin
 - Use `node_create` (for a new Base) and `bases_create_field` only when the user's request
   clearly requires new structure. Show the intended schema first when the structure is not already
   specified.
+- A View controls the list. A record layout controls what readers see first on one record.
+  When planning a Base, offer a layout if it helps the user's work. Skip suggestions during
+  routine record tasks or after a decline. Only submit layouts the user requested or accepted.
+  Once the Base exists, read `bases_get` and `record_layout_list`. Reuse a suitable layout.
+  Pin up to 8 compact fields from that Base and create only requested groups. The primary field
+  already supplies the title. Keep relations, lookups, files and long text in the body. Before editing, read
+  `record_layout_get` because `record_layout_change_request` replaces any supplied config in full.
+  Use that tool to create, update, archive or restore a layout.
 - Give each proposal a concise reviewer-facing message that explains what changes and why.
 - To give a space a welcome page (shown at the top of Home to every member who can read it), write
   the guide as a Doc or HTML node first and confirm it landed from the write response, then call
@@ -270,27 +278,18 @@ offer Integrations: say so plainly rather than improvising a workaround.
 
 ## Space skills
 
-This needs `busabase-cli`; where it is not available, skip this section.
-A space has its own skill only when one of its admins creates it in the web app (Connect agents
-→ Invite teammates): a short name such as `chayan`, so a message that starts with "/chayan" reaches
-that space. A space without one has none — nothing is generated for it automatically, and you
-do not create one yourself.
+Some spaces have a short name, such as `/nanfeng`, that works as a skill of its own. Whether to
+have one is the user's decision, made on the website: when they want a shortcut to a space, tell
+them to open that space in the browser → **Connect agents** (接入 Agent). An owner or admin names
+the space there, and the prompt they copy from that dialog sets the shortcut up in whichever agent
+they paste it into. Do not create, install or change these skills yourself unless you are
+following that prompt.
 
-- To install it on this machine, run `busabase-cli skill space` (`--space <id, slug or name>`
-  for another of the user's spaces). It prints the name to use: tell the user in one plain
-  sentence, in their language — e.g. "Done: start a message with /chayan and I'll work in that
-  space." / "装好了，以后用 /chayan 开头，我就去这个空间里查、写。" If it says the space has no
-  skill, there is nothing to install.
-- The installed skill is a pointer: it names the space and the server, never the space's tables,
-  records or docs. When it is used, read the space live first with
-  `busabase-cli space overview --space-id <id>` — its rules, Bases, apps and team skills, as the
-  signed-in user may see them — and pass that `--space-id` on every command.
-- Older CLI versions wrote a `busabase-space-<slug>` index skill for every space they touched.
-  The CLI now deletes the ones it generated by itself (never a hand-written skill);
-  `busabase-cli skill space --forget` also clears copies kept in a project folder.
-- If the user asks what was installed, where, or how to undo it, answer plainly and in full: the
-  file location, that it holds only the space id and server, and
-  `busabase-cli skill space --remove`.
+When a message starts with such a name and its skill is installed, follow that skill: it reads the
+space live with `busabase-cli space overview --space-id <id>`, as the signed-in user may see it. If
+the user asks what the shortcut put on this machine or wants it gone, answer plainly and in full:
+it is one small file with the space's id and server, no data, and `busabase-cli skill space --help`
+shows how to remove it.
 
 ## Review decisions
 

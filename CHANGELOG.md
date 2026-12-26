@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.18.0: an
+  owner's or admin's agent can create a space and set its name, description, short name and join
+  link (`spaces create`, `space-settings`). It asks the user before opening a join link, and new
+  links need approval unless the user says otherwise.
+
+- `busabase` (and the copies above): `space-billing get` shows the plan, paid-until date, usage and
+  checkout links. When a plan limit stops the work, the agent says what ran out, gives the upgrade
+  link and continues the task after the user has paid. It never pays for the user.
+
+- `busabase` (and the copies above): the skill carries `metadata.version`, so a setup guide can tell
+  whether the installed copy is new enough. Sign-in finishes with `login --resume`, with no code to
+  copy between turns. The cookbook explains how to find who uploaded a file.
+
+- Every `busabase` skill: space shortcuts are created from the website; the skill no longer
+  installs, updates or removes them. The MCP plugin skills also learn to propose record layouts.
+
+- `busabase-app-creator`: never writes a key into a command, a file or the chat.
+
+- Plugin versions for the above: Claude 0.4.19, Codex 0.3.25, WorkBuddy 1.1.10, Doubao 1.0.8,
+  Gemini, Cursor and Antigravity 0.4.7, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.7, MiniMax and
+  the OpenClaw package 1.0.10.
+
 - Every `busabase` skill, CLI and MCP alike (and `busabase-ops`, the MiniMax and OpenClaw copies):
   one shared rule for uploaded files. Busabase never extracts text from a PDF, scan, Office file or
   recording, so after an upload the agent attaches the file, extracts its text itself, hands it back
