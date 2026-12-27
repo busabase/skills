@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- MCP Registry entry 0.1.3: the one-line description names the database, docs, apps and skills that
+  agents and teams share.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.19.0: the
   agent can list the external agents the user has connected, hand one a message and read its answer
   (`agents list`, `ask`, `get-answer`, `stop`). It never does so on its own initiative: the user asks

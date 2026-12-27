@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.busabase/busabase",
-  "description": "The system of record for AI agents — open-source (MIT) database where agents and people share data.",
-  "version": "0.1.2",
+  "description": "Shared database, docs, apps and skills for AI agents and teams. Track, remember, build. Open source.",
+  "version": "0.1.3",
   "repository": {
     "url": "https://github.com/busabase/skills",
     "source": "github"
