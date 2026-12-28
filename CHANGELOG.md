@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Skill version 1.19.1 and MiniMax Code 1.0.12. The workspace and operations guides cover
+  Agent key renewal, comments, and how to continue a conversation with the same access level.
+
 - MCP Registry entry 0.1.3: the one-line description names the database, docs, apps and skills that
   agents and teams share.
 

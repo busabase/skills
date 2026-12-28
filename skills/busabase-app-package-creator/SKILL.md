@@ -7,7 +7,7 @@ description: >-
   and its review gates — in full. Connection and write rules come from the companion `busabase`
   skill, and this entry says how to get it when it is not installed.
 metadata:
-  version: "1.19.0"
+  version: "1.19.1"
 ---
 
 # Busabase App Creator

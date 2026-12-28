@@ -8,7 +8,7 @@ description: >-
   when a template looks correct but reads cheap, or before publishing a batch. Delegates format and
   correctness to busabase-app-creator; this skill only adds the publishing bar on top.
 metadata:
-  version: "1.19.0"
+  version: "1.19.1"
 ---
 
 # Busabase Template Creator
@@ -27,7 +27,7 @@ These names look interchangeable and are not. Read this before deciding where a 
 
 | Skill | Owns | Answers |
 | --- | --- | --- |
-| `busabase-app-creator` | AirApp modeling, package/template **format**, contract, security, runtime, deployment, maintenance. The single technical source of truth. | Is it correct? Will it install? | 
+| `busabase-app-creator` | AirApp modeling, package/template **format**, contract, security, runtime, deployment, maintenance. The single technical source of truth. | Is it correct? Will it install? |
 | `busabase-template-creator` (this) | Cover, screenshot coverage, brand hygiene, demo-data quality, publishing gate for `busabase/templates`. | Is it good enough to publish? |
 | `kelly-app-skill-creator` | The same layer as this skill, for a different catalog (`mr-kelly/skills`) with its own taste. | Is it good enough for *that* catalog? |
 
