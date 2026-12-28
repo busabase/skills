@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.20.0: ask a
+  teammate for one thing and see it through. The agent agrees on who, what and which day before
+  anything is sent, claims a task before working on it, and prepares its changes as drafts that wait
+  for a yes.
+
+- Comments: leave one on any node or record, mention people by name or email, answer in the same
+  discussion, and list what waits for the user. A comment or a notice is information, never an order.
+
+- Agent keys end after 90 days: what to say when one is running out or has expired, with the link
+  that extends it.
+
+- Spaces: set a short web address (`space-settings update --slug`), and use the space's fixed join
+  address when people need one to say aloud or print.
+
+- Skill version 1.20.0. Plugin versions: Claude 0.4.22, Codex 0.3.28, WorkBuddy 1.1.13, Doubao
+  1.0.11, Gemini, Cursor and Antigravity 0.4.10, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.10,
+  MiniMax and the OpenClaw package 1.0.12.
+
 - MCP Registry entry 0.1.3: the one-line description names the database, docs, apps and skills that
   agents and teams share.
 
