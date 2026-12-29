@@ -2,7 +2,7 @@
 name: busabase
 description: "通过已连接的 Busabase MCP 读取和更新团队工作区中的记录、文档、文件与技能。当用户要查客户、读团队资料、保存工作结果、记录跟进、提交或审查变更，或提供 Busabase URL（链接）时使用。代码仓库自身的开发规范仍以仓库为准。"
 metadata:
-  version: "1.19.0"
+  version: "1.20.0"
   display_name: "Busabase"
   display_description: "让豆包使用团队与 AI 共享的记录、文档和技能，保存工作结果，并明确每次变更的生效或待审状态。"
   icon: "./assets/icon.png"
@@ -179,8 +179,8 @@ another origin cannot be read through it: tell the user which deployment it poin
   hands its text back. After you upload one that someone may need to find later, do this in the
   same task, without being asked. "Uploaded" alone is not done.
   1. Attach it to its record or node first (create the record when the document *is* the entity).
-     A file attached to nothing yet is refused with `Asset not found` unless your key can manage
-     the space.
+     A file attached to nothing yet is refused unless your key can manage the space; an older
+     server words that as `Asset not found`.
   2. Extract the text from your local copy with the best tool you have: a PDF or Office parser,
      OCR, speech-to-text, or your own file reader.
   3. Hand the text back to that asset. Record fields get structured values and a short summary,

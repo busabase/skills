@@ -1,18 +1,25 @@
 # Connect, sign in, and target the right space
 
-## Which edition am I talking to?
+## Am I in, and which edition is this?
 
-Never assume — probe with no `Authorization` header before the first write:
+Never assume. Ask before the first write:
 
 ```bash
 set -a; [ -f ~/.busabase/.env ] && . ~/.busabase/.env; set +a
 : "${BUSABASE_BASE_URL:=http://localhost:15419}"
-curl -s -o /dev/null -w '%{http_code}' "$BUSABASE_BASE_URL/api/v1/bases"
+npx --yes busabase-cli@latest whoami --base-url "$BUSABASE_BASE_URL" --output json
 ```
 
-- **Desktop / local** runs with no auth (`200`): proceed anonymously, no key needed.
-- **Cloud / self-hosted cloud edition** (`401`): every call needs `Authorization: Bearer
-  $BUSABASE_API_KEY`, and usually `x-busabase-space` (below). Both come from `~/.busabase/.env`.
+- **It names a user and their spaces**: go ahead. Desktop / local runs with no auth and answers with its
+  local user. On Cloud, `spaces` lists every space the key reaches; name one on each request (below).
+- **`401`** (Cloud / self-hosted cloud edition): there is no key, or it no longer works. An expired key is
+  extended through the link in the message; otherwise sign in as below.
+
+Trust this command, not a request you wrote yourself: without the key every Cloud call answers `401`, even
+when you are signed in, and `whoami` renews a short-lived sign-in first.
+
+Calling the API directly on Cloud needs `Authorization: Bearer $BUSABASE_API_KEY`, and usually
+`x-busabase-space`. Both come from `~/.busabase/.env`.
 
 ## Signing in: the two-turn device flow (the agent path)
 
