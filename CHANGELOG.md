@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.21.0: "tell
+  Ben", "ask Mei", "say yes to him" goes out as a comment that notifies the person, instead of a text to
+  paste. Work for somebody else is a task, shown first; a reminder for the user alone is a personal task.
+
+- Tasks: ask a group, or leave the person out until somebody takes it; join one, or hand it to whoever is
+  next; give it a first and a last day; write it in Markdown with pictures. A yes is what the user writes
+  after they saw it, never a question tool that comes back at once.
+
+- A change waits for its reviewer: how to list one agent's changes, and how to name a reviewer when the
+  user says who. `members list` names the people of a hosted space.
+
+- Addresses: a path that ends in `.skill` is plain text for an agent. Links to a task and to personal
+  tasks.
+
+- Codex: offer once to add two lines to `AGENTS.md`, only on the user's yes, so that Codex thinks of
+  Busabase when nobody names it.
+
+- Skill version 1.21.0. Plugin versions: Claude 0.4.23, Codex 0.3.29, WorkBuddy 1.1.14, Doubao
+  1.0.12, Gemini, Cursor and Antigravity 0.4.11, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.11,
+  MiniMax and the OpenClaw package 1.0.13.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.20.0: ask a
   teammate for one thing and see it through. The agent agrees on who, what and which day before
   anything is sent, claims a task before working on it, and prepares its changes as drafts that wait

@@ -124,7 +124,8 @@ and say that is what the link shows.
   `BUSABASE_BASE_URL` first.
 - After merge, prefer the canonical result: `/base/<base-slug>`, `/base/<base-slug>/<record-id>`,
   `/doc/<slug>`, `/folder/<slug>`, `/skill/<slug>`, `/drive/<slug>`, `/file/<slug>`, or
-  `/airapp/<slug>`. Before merge, link the ChangeRequest: `/inbox/<change-request-id>`.
+  `/airapp/<slug>`. Before merge, link the ChangeRequest: `/inbox/<change-request-id>`. A task is
+  `/tasks/<task-id>`, a personal one `/tasks/personal`, and everything that waits for the user `/inbox`.
 - For Busabase Desktop, use its confirmed local Space ID in the same `/dashboard/<space-id>/...`
   shape. For a confirmed workspace-subdomain URL, preserve that origin and use its short
   `/dashboard/<target-path>` route instead.

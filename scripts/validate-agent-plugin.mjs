@@ -144,7 +144,11 @@ async function validateSkills() {
     );
     assert.equal(frontmatter.name, entry.name);
     assert.match(frontmatter.name, skillNamePattern);
-    assert(frontmatter.description?.length >= 1 && frontmatter.description.length <= 1024);
+    // Count the text itself: in a quoted value, the quotes and the escapes are not part of it.
+    const description = frontmatter.description?.startsWith('"')
+      ? JSON.parse(frontmatter.description)
+      : frontmatter.description;
+    assert(description?.length >= 1 && description.length <= 1024);
   }
 }
 
