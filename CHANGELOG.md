@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies) and `busabase-app-creator`, with
+  busabase-cli 1.22.0: give a published website a short address, such as `haoke.busabase.app`. The user
+  chooses the name. Before an address is changed or removed, the agent says that the old one stops at once
+  and waits for a yes.
+
+- Tasks and other longer text: what the agent writes is shown formatted, so it picks the form that fits: a
+  table, a checklist, a diagram (`mermaid`) or a drawing (`svg`), each with a name. A file goes along with a
+  task or a comment. Several people with their own part get a task each, in one question and one yes.
+
+- What waits for the user is listed one space at a time, with a count for the others.
+
+- Skill version 1.22.0. Plugin versions: Claude 0.4.24, Codex 0.3.30, WorkBuddy 1.1.15, Doubao
+  1.0.13, Gemini, Cursor and Antigravity 0.4.12, Copilot, Grok, Kimi, Kiro and Perplexity 1.0.12,
+  MiniMax and the OpenClaw package 1.0.14.
+
 - `busabase` (and `busabase-ops`, the MiniMax and OpenClaw copies), with busabase-cli 1.21.0: "tell
   Ben", "ask Mei", "say yes to him" goes out as a comment that notifies the person, instead of a text to
   paste. Work for somebody else is a task, shown first; a reminder for the user alone is a personal task.

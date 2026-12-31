@@ -1,6 +1,6 @@
 {
   "name": "busabase",
-  "version": "0.3.29",
+  "version": "0.3.30",
   "description": "The open-source database and workspace for AI agents: drive a Busabase workspace and create complete workspace apps.",
   "author": {
     "name": "Busabase",
