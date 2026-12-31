@@ -1,8 +1,8 @@
 ---
 name: busabase
-description: "Busabase, the open-source database and workspace for AI agents, via MCP: where the user, their team and their agents share records, docs, files, skills and apps. Use it to message a teammate (tell, ask, reply, give a task): it notifies them, so never leave a text to paste. Use it to remember, save or hand over work facts they will need again, and share the link. Use it for team trackers, forms, dashboards and tools (as Busabase apps), and \"from now on\" procedures saved as skills. Before recurring work (a weekly report), check it for the team's skill. Look there for facts about the user's work before saying you don't know. If they name another place or channel, use that. A code repo's own conventions stay in the repo. Triggers, in any language: \"tell / ask / reply to Ben\", \"get Ben to\", \"remind me to / note that I am away\", \"what's waiting for me\", \"save / track this\", \"what did we decide\", any Busabase URL (*.busabase.com, localhost:15419), read through the tools, never the page. Merge only when asked."
+description: "Busabase, the open-source database and workspace for AI agents, via MCP: where the user, their team and their agents share records, docs, files, skills and apps. Use it to message a teammate (tell, ask, reply, give tasks): it notifies them, so never leave a text to paste. Use it to remember, save or hand over work facts they will need again, and share the link. Use it for team trackers, forms, dashboards and tools (Busabase apps), and \"from now on\" procedures saved as skills. Before recurring work (a weekly report), check for the team's skill. Look there for facts about the user's work before saying you don't know. If they name another place or channel, use it. A code repo's own conventions stay in the repo. Triggers, in any language: \"tell / ask / reply to Ben\", \"get Ben to\", \"Mei does X, Ben Y\", \"remind me to / note I am away\", \"what's waiting for me\", \"save / track this\", \"what did we decide\", any Busabase URL (*.busabase.com, localhost:15419), read through the tools, never the page. Merge only when asked."
 metadata:
-  version: "1.21.0"
+  version: "1.22.0"
 ---
 
 # Busabase
@@ -265,6 +265,19 @@ are missing, the server is older: say so and offer the text instead.
   `members_invite` once per address — it sends the email at once. With no addresses, call
   `members_create_invite_link` and give the user its `url`. Inviting as admin needs a manage-level
   key; a 403 says so — never downgrade silently.
+
+**What you write is Markdown and people see it formatted**, not only in a Doc, a task, a `markdown`
+field or a folder readme. The same goes for a comment, a change's `message`, the reason for a review, a
+reminder's note and the instructions of a form or a field. Let what it says choose the form:
+
+- Several prices, dates or options side by side are a table. What is left to do is a checklist.
+- A review shows the old and the new values by itself. A change's `message` says what it cannot: why,
+  what stays as it is, which options there were.
+- A way that branches, or who hands what to whom, is a diagram, in a code block marked `mermaid`. A
+  layout is a picture, in a code block marked `svg` (a Doc shows that one as code). Name both.
+- What one sentence says stays one sentence: a short answer needs no heading, no list and no table.
+- The first line says the point by itself. A list shows little more than that; a notification and an
+  email show the words without their form.
 
 ## Check write responses
 

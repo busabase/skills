@@ -133,6 +133,14 @@ Go live only publishes the version that was previewed: `preview-stale` means the
 preview, so deploy the preview again. `site-state` says what is live. Moving the app to Trash takes the site
 offline; deleting it for good removes it.
 
+A new site's address is long (`site-163e….busabase.app`). Once it is live, the person can choose a short
+one, `haoke.busabase.app`, with no DNS: `airapps site-check-address --slug haoke` answers `available`, or
+why not (`taken`, `reserved`, `invalid`), and `airapps site-set-address --slug haoke` sets it at once.
+Ask which name they want, or offer two or three free ones. The long address keeps working, so nothing
+already shared breaks. Changing the name, or removing it with `airapps site-clear-address`, stops the old
+short address right away and lets anyone take it: say so and wait for a yes. `site-address` answering
+`available: false` means this deployment has no short addresses; offer a custom domain instead.
+
 A live site can have custom domains (`airapps site-bind-domain --hostname shop.company.com`): the person
 adds the returned DNS records at their DNS provider, and `site-domains` shows when it is connected.
 With several domains, one is primary and the others redirect to it (308, path kept); the first bound is
@@ -142,12 +150,12 @@ primary, and `airapps site-set-primary-domain --hostname www.company.com` change
 A request to fix a live site is not a request to publish it. Deploy the preview, say what changed, and
 go live when the person says so.
 
-Going live, turning the Public switch back on, rolling back to another version, binding a domain and
-choosing the primary domain can need a Space owner or admin, the level a public share needs. A FORBIDDEN
-that asks for `manage` means: tell the person a Space owner or admin has to do that step, with the app's
-Go live button or `site-go-live` under their own login. Do not switch to another key, ask for theirs, or
-try the same action through MCP or HTTP. Deploying the preview and taking a site or a domain down need
-only write access.
+Going live, turning the Public switch back on, rolling back to another version, choosing or changing the
+short address, binding a domain and choosing the primary domain can need a Space owner or admin, the level
+a public share needs. A FORBIDDEN that asks for `manage` means: tell the person a Space owner or admin has
+to do that step, in the app's settings or with the same command under their own login. Do not switch to
+another key, ask for theirs, or try the same action through MCP or HTTP. Deploying the preview, and taking
+a site, a short address or a domain down, need only write access.
 
 A live site does not tell search engines to stay away, so it may be listed. Before going live, ask whether
 it should be findable. If not (a members' directory, a price list for existing customers), put
