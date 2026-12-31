@@ -2,7 +2,7 @@
 name: busabase
 description: "通过已连接的 Busabase MCP 读取和更新团队工作区中的记录、文档、文件与技能。当用户要查客户、读团队资料、保存工作结果、记录跟进、提交或审查变更，或提供 Busabase URL（链接）时使用；要跟同事说一声、问同事、回复同事、让某人做某事、提醒自己，或问“有什么等我处理”时也使用。代码仓库自身的开发规范仍以仓库为准。"
 metadata:
-  version: "1.21.0"
+  version: "1.22.0"
   display_name: "Busabase"
   display_description: "让豆包使用团队与 AI 共享的记录、文档和技能，保存工作结果，并明确每次变更的生效或待审状态。"
   icon: "./assets/icon.png"
@@ -270,6 +270,19 @@ are missing, the server is older: say so and offer the text instead.
   `members_invite` once per address — it sends the email at once. With no addresses, call
   `members_create_invite_link` and give the user its `url`. Inviting as admin needs a manage-level
   key; a 403 says so — never downgrade silently.
+
+**What you write is Markdown and people see it formatted**, not only in a Doc, a task, a `markdown`
+field or a folder readme. The same goes for a comment, a change's `message`, the reason for a review, a
+reminder's note and the instructions of a form or a field. Let what it says choose the form:
+
+- Several prices, dates or options side by side are a table. What is left to do is a checklist.
+- A review shows the old and the new values by itself. A change's `message` says what it cannot: why,
+  what stays as it is, which options there were.
+- A way that branches, or who hands what to whom, is a diagram, in a code block marked `mermaid`. A
+  layout is a picture, in a code block marked `svg` (a Doc shows that one as code). Name both.
+- What one sentence says stays one sentence: a short answer needs no heading, no list and no table.
+- The first line says the point by itself. A list shows little more than that; a notification and an
+  email show the words without their form.
 
 ## Check write responses
 
